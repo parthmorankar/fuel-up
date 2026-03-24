@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FuelUp — AI Sports Coach for Teens</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=syne:700,800|dm-sans:400,500&display=swap" rel="stylesheet">
+<style>
+/* Fallback if fonts don't load — still looks clean */
+:root {
+  --fh: 'Syne', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --fb: 'DM Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+</style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0a0a0f;--s:#13131a;--s2:#1c1c27;--b:rgba(255,255,255,0.08);--a:#7c6ff7;--a2:#f97316;--a3:#22d3a5;--red:#f87171;--txt:#f0effe;--m:#7a7a8a;--fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);min-height:100vh;display:flex;flex-direction:column;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem;border-bottom:1px solid var(--b);background:var(--bg);position:sticky;top:0;z-index:100;}
+.logo{font-family:var(--fh);font-size:1.3rem;font-weight:800;letter-spacing:-.5px;}.logo span{color:var(--a);}
+.tabs{display:flex;gap:.2rem;background:var(--s);border-radius:999px;padding:3px;}
+.tab{padding:.32rem .7rem;border-radius:999px;cursor:pointer;font-size:.78rem;font-weight:500;color:var(--m);transition:all .2s;border:none;background:none;font-family:var(--fb);}
+.tab.on{background:var(--a);color:#fff;}
+.streak{font-size:.8rem;color:var(--a2);font-weight:700;}
+.page{display:none;flex:1;padding:1.2rem;max-width:720px;margin:0 auto;width:100%;}
+.page.on{display:flex;flex-direction:column;gap:1rem;}
+.card{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:1.2rem;}
+.ca{background:linear-gradient(135deg,#1a1730,#1c1c27);border:1px solid rgba(124,111,247,.3);border-radius:16px;padding:1.4rem;}
+.lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--m);margin-bottom:.45rem;}
+.cta{width:100%;padding:.8rem;border-radius:11px;border:none;background:var(--a);color:#fff;font-family:var(--fh);font-size:.9rem;font-weight:700;cursor:pointer;transition:opacity .15s;margin-top:.4rem;}
+.cta:hover{opacity:.88;}.cta:disabled{opacity:.3;cursor:not-allowed;}
+.cta-out{width:100%;padding:.7rem;border-radius:11px;border:1px solid var(--b);background:transparent;color:var(--m);font-family:var(--fb);font-size:.83rem;cursor:pointer;transition:all .15s;margin-top:.35rem;}
+.cta-out:hover{border-color:var(--a);color:var(--a);}
+.sdots{display:flex;align-items:center;gap:.32rem;}
+.sd{width:7px;height:7px;border-radius:50%;background:var(--s2);border:1.5px solid var(--b);transition:all .3s;}
+.sd.done{background:var(--a3);border-color:var(--a3);}
+.sd.act{background:var(--a);border-color:var(--a);width:20px;border-radius:3px;}
+.sl{flex:1;height:1px;background:var(--b);}
+.slbl{font-size:.7rem;color:var(--m);}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.8rem;}
+.mc{padding:.75rem .95rem;border-radius:12px;border:1px solid var(--b);background:var(--s2);cursor:pointer;transition:all .15s;text-align:left;}
+.mc:hover,.mc.on{border-color:var(--a);background:rgba(124,111,247,.12);}
+.mc-ico{font-size:1.25rem;margin-bottom:3px;}.mc-t{font-family:var(--fh);font-size:.8rem;font-weight:700;}.mc-s{font-size:.7rem;color:var(--m);margin-top:1px;}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.42rem;margin-bottom:.8rem;}
+.sc{padding:.68rem .45rem;border-radius:11px;border:1px solid var(--b);background:var(--s2);cursor:pointer;transition:all .15s;text-align:center;}
+.sc:hover,.sc.on{border-color:var(--a3);background:rgba(34,211,165,.1);}
+.sc-ico{font-size:1.35rem;display:block;margin-bottom:2px;}.sc-n{font-size:.7rem;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.8rem;}
+.fc{padding:.78rem .95rem;border-radius:12px;border:1px solid var(--b);background:var(--s2);cursor:pointer;transition:all .15s;}
+.fc:hover,.fc.on{border-color:var(--a2);background:rgba(249,115,22,.08);}
+.fc-ico{font-size:1.05rem;margin-bottom:3px;}.fc-t{font-family:var(--fh);font-size:.8rem;font-weight:700;}.fc-s{font-size:.68rem;color:var(--m);margin-top:2px;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;}
+.stat{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:.8rem;text-align:center;}
+.stat .v{font-family:var(--fh);font-size:1.3rem;font-weight:800;}.stat .l{font-size:.66rem;color:var(--m);margin-top:2px;}
+.cv{color:var(--a);}.cv2{color:var(--a2);}.cv3{color:var(--a3);}.cred{color:var(--red);}
+.ai-tip{background:rgba(124,111,247,.08);border:1px solid rgba(124,111,247,.2);border-radius:13px;padding:.88rem 1.05rem;font-size:.81rem;line-height:1.65;}
+.ai-tip-h{font-family:var(--fh);font-size:.66rem;font-weight:700;color:var(--a);text-transform:uppercase;letter-spacing:1px;margin-bottom:.32rem;}
+.drill{background:var(--s);border:1px solid var(--b);border-radius:14px;overflow:hidden;margin-bottom:.6rem;}
+.dh{display:flex;align-items:center;gap:.8rem;padding:.95rem 1.05rem;cursor:pointer;transition:background .15s;}
+.dh:hover{background:rgba(255,255,255,.02);}
+.di{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.di.p{background:rgba(124,111,247,.15);}.di.o{background:rgba(249,115,22,.15);}.di.g{background:rgba(34,211,165,.12);}.di.r{background:rgba(248,113,113,.12);}
+.dm{flex:1;}.dm h3{font-family:var(--fh);font-size:.88rem;font-weight:700;margin-bottom:2px;}.dm p{font-size:.73rem;color:var(--m);}
+.dtog{font-size:.72rem;color:var(--m);padding:.22rem .58rem;border-radius:999px;border:1px solid var(--b);background:transparent;cursor:pointer;font-family:var(--fb);white-space:nowrap;}
+.dtog:hover{border-color:var(--a);color:var(--a);}
+.db{display:none;padding:0 1.05rem .95rem;border-top:1px solid var(--b);}
+.db.open{display:block;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:600;}
+.te{background:rgba(34,211,165,.12);color:var(--a3);}.tm{background:rgba(249,115,22,.12);color:var(--a2);}.th{background:rgba(248,113,113,.12);color:var(--red);}.ti{background:rgba(124,111,247,.12);color:var(--a);}
+.dsteps{display:flex;flex-direction:column;gap:.52rem;margin-top:.7rem;}
+.ds{display:flex;gap:.62rem;align-items:flex-start;}
+.dsn{width:21px;height:21px;border-radius:50%;background:var(--a);color:#fff;font-size:.66rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.dst{font-size:.79rem;line-height:1.55;}
+.dsets{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--b);}
+.sp{padding:.26rem .68rem;border-radius:999px;background:var(--s2);border:1px solid var(--b);font-size:.7rem;color:var(--m);}
+.sp span{color:var(--txt);font-weight:500;}
+.chat-wrap{flex:1;display:flex;flex-direction:column;background:var(--s);border:1px solid var(--b);border-radius:16px;overflow:hidden;min-height:500px;}
+.ch{padding:.85rem 1.05rem;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:.62rem;}
+.cav{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a3));display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.ch h3{font-family:var(--fh);font-size:.88rem;font-weight:700;}.ch p{font-size:.7rem;color:var(--a3);}
+.msgs{flex:1;overflow-y:auto;padding:1.05rem;display:flex;flex-direction:column;gap:.88rem;min-height:320px;max-height:400px;}
+.msg{display:flex;gap:.52rem;align-items:flex-end;max-width:86%;}
+.msg.u{align-self:flex-end;flex-direction:row-reverse;}
+.bub{padding:.62rem .9rem;border-radius:14px;font-size:.83rem;line-height:1.55;}
+.msg.ai .bub{background:var(--s2);border:1px solid var(--b);border-bottom-left-radius:3px;}
+.msg.u .bub{background:var(--a);color:#fff;border-bottom-right-radius:3px;}
+.av{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0;}
+.av.ai-av{background:linear-gradient(135deg,var(--a),var(--a3));}.av.me-av{background:var(--a2);font-weight:700;}
+.typing-ind{display:flex;gap:4px;padding:.62rem .9rem;background:var(--s2);border:1px solid var(--b);border-radius:14px;border-bottom-left-radius:3px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--m);animation:bop 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes bop{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+.qbar{display:flex;gap:.38rem;flex-wrap:wrap;padding:.6rem 1.05rem;}
+.qb{padding:.28rem .65rem;border-radius:999px;border:1px solid var(--b);background:transparent;color:var(--m);font-size:.7rem;cursor:pointer;font-family:var(--fb);white-space:nowrap;transition:all .15s;}
+.qb:hover{border-color:var(--a);color:var(--a);}
+.cin-row{display:flex;gap:.42rem;padding:.85rem 1.05rem;border-top:1px solid var(--b);}
+.cin{flex:1;padding:.58rem .9rem;border-radius:999px;border:1px solid var(--b);background:var(--s2);color:var(--txt);font-family:var(--fb);font-size:.83rem;outline:none;}
+.cin:focus{border-color:var(--a);}.cin::placeholder{color:var(--m);}
+.sbtn{width:36px;height:36px;border-radius:50%;border:none;background:var(--a);color:#fff;cursor:pointer;font-size:.9rem;flex-shrink:0;transition:opacity .15s;}
+.sbtn:hover{opacity:.85;}
+.pbar{height:7px;background:var(--s2);border-radius:999px;overflow:hidden;margin:.38rem 0;}
+.pf{height:100%;border-radius:999px;transition:width .4s;}
+.wbtns{display:flex;gap:4px;flex-wrap:wrap;margin-top:.38rem;}
+.wg{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--b);background:transparent;cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.wg.on{background:rgba(34,211,165,.15);border-color:var(--a3);}
+.act-list{display:flex;flex-direction:column;}
+.act-item{display:flex;align-items:center;justify-content:space-between;font-size:.79rem;padding:.42rem 0;border-bottom:1px solid var(--b);}
+.act-item:last-child{border:none;}
+.slp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:.52rem;}
+.slp-day{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.slp-bw{width:100%;height:72px;background:var(--s2);border-radius:5px;position:relative;overflow:hidden;}
+.slp-b{position:absolute;bottom:0;width:100%;border-radius:5px;transition:height .4s;}
+.slp-l{font-size:.6rem;color:var(--m);}.slp-v{font-size:.63rem;color:var(--a);}
+.slp-ir{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.55rem;}
+.sliw{display:flex;flex-direction:column;gap:3px;}.sliw label{font-size:.72rem;color:var(--m);}
+.ti-in{padding:.45rem .72rem;border-radius:8px;border:1px solid var(--b);background:var(--s2);color:var(--txt);font-family:var(--fb);font-size:.8rem;outline:none;width:100%;}
+.ti-in:focus{border-color:var(--a);}
+.ml{display:flex;flex-direction:column;gap:.45rem;}
+.mi{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:9px;padding:.55rem .8rem;font-size:.79rem;}
+.mt{font-size:.65rem;padding:2px 8px;border-radius:999px;}
+.mt.breakfast{background:rgba(249,115,22,.12);color:var(--a2);}.mt.lunch{background:rgba(34,211,165,.1);color:var(--a3);}
+.mt.dinner{background:rgba(124,111,247,.12);color:var(--a);}.mt.snack{background:rgba(248,113,113,.1);color:var(--red);}
+.mf{display:flex;gap:.42rem;margin-top:.52rem;}
+.min-in{flex:1;padding:.48rem .75rem;border-radius:8px;border:1px solid var(--b);background:var(--s2);color:var(--txt);font-family:var(--fb);font-size:.8rem;outline:none;}
+.min-in:focus{border-color:var(--a);}.min-in::placeholder{color:var(--m);}
+.ab{padding:.48rem .88rem;border-radius:8px;border:none;background:var(--a);color:#fff;font-family:var(--fb);font-size:.8rem;cursor:pointer;}
+.ch-card{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:1rem;}
+.ch-card.done{border-color:rgba(34,211,165,.35);background:rgba(34,211,165,.03);}
+.ch-h{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.42rem;}
+.ch-t{font-family:var(--fh);font-size:.86rem;font-weight:700;}
+.ch-badge{font-size:.64rem;padding:2px 8px;border-radius:999px;}
+.ch-badge.act{background:rgba(249,115,22,.12);color:var(--a2);}.ch-badge.done{background:rgba(34,211,165,.12);color:var(--a3);}
+.ch-d{font-size:.77rem;color:var(--m);line-height:1.5;margin-bottom:.52rem;}
+.ch-btn{padding:.38rem .82rem;border-radius:999px;border:1px solid var(--b);background:var(--s2);color:var(--txt);font-size:.74rem;cursor:pointer;font-family:var(--fb);transition:all .15s;}
+.ch-btn:hover{border-color:var(--a3);color:var(--a3);}
+.ch-btn.done{background:rgba(34,211,165,.1);border-color:var(--a3);color:var(--a3);cursor:default;}
+.xpp{display:inline-flex;align-items:center;gap:3px;background:rgba(124,111,247,.12);color:var(--a);font-size:.67rem;padding:2px 7px;border-radius:999px;font-weight:600;}
+.hidden{display:none!important;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.msg,.drill{animation:fadeUp .22s ease;}
+.msgs::-webkit-scrollbar{width:3px;}.msgs::-webkit-scrollbar-thumb{background:var(--b);border-radius:2px;}
+@media(max-width:480px){.sgrid{grid-template-columns:repeat(3,1fr);}.stats{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Fuel<span>Up</span></div>
+  <div class="tabs">
+    <button class="tab on" onclick="showPage('home',this)">Home</button>
+    <button class="tab" onclick="showPage('coach',this)">Coach</button>
+    <button class="tab" onclick="showPage('track',this)">Track</button>
+    <button class="tab" onclick="showPage('challenges',this)">Challenges</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:.6rem;">
+    <div id="save-feedback" style="font-size:.7rem;color:var(--a3);opacity:0;transition:opacity .4s;">✓ Saved</div>
+    <button onclick="saveProgress()" style="padding:.3rem .65rem;border-radius:999px;border:1px solid var(--b);background:transparent;color:var(--m);font-size:.7rem;cursor:pointer;font-family:var(--fb);" title="Save progress">💾 Save</button>
+    <div class="streak">🔥 <span id="st-num">4</span>d</div>
+    <div id="nav-avatar" onclick="showAccountScreen()" style="width:30px;height:30px;border-radius:50%;background:var(--a);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:.8rem;color:#fff;cursor:pointer;" title="Account">?</div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page on" id="page-home">
+  <div class="sdots" id="sdots">
+    <div class="sd act" id="sd0"></div><div class="sl"></div>
+    <div class="sd" id="sd1"></div><div class="sl"></div>
+    <div class="sd" id="sd2"></div><div class="sl"></div>
+    <div class="sd" id="sd3"></div>
+    <span class="slbl" id="slbl" style="margin-left:.35rem;">Step 1 of 4</span>
+  </div>
+
+  <div class="ca" id="s1">
+    <h1 style="font-family:var(--fh);font-size:1.42rem;font-weight:800;margin-bottom:.2rem;">Hey, Athlete 👋</h1>
+    <p style="color:var(--m);font-size:.83rem;margin-bottom:1.05rem;">How are you feeling today?</p>
+    <div class="mgrid" id="mgrid">
+      <div class="mc" onclick="pick(this,'mood','Ready to crush it')"><div class="mc-ico">💪</div><div class="mc-t">Ready to crush it</div><div class="mc-s">High energy, let's go hard</div></div>
+      <div class="mc" onclick="pick(this,'mood','Super motivated')"><div class="mc-ico">🔥</div><div class="mc-t">Super motivated</div><div class="mc-s">Peak focus and drive</div></div>
+      <div class="mc" onclick="pick(this,'mood','Low energy')"><div class="mc-ico">😐</div><div class="mc-t">Low energy</div><div class="mc-s">Tired but willing</div></div>
+      <div class="mc" onclick="pick(this,'mood','Tired but here')"><div class="mc-ico">😴</div><div class="mc-t">Tired but here</div><div class="mc-s">Just need to move</div></div>
+    </div>
+    <button class="cta" id="mood-next" onclick="goStep(2)" disabled>Next →</button>
+  </div>
+
+  <div class="ca hidden" id="s2">
+    <p style="color:var(--m);font-size:.76rem;margin-bottom:.28rem;">Step 2</p>
+    <h2 style="font-family:var(--fh);font-size:1.1rem;font-weight:800;margin-bottom:.85rem;">What's your sport?</h2>
+    <div class="sgrid" id="sgrid">
+      <div class="sc" onclick="pick(this,'sport','Basketball')"><span class="sc-ico">🏀</span><span class="sc-n">Basketball</span></div>
+      <div class="sc" onclick="pick(this,'sport','Soccer')"><span class="sc-ico">⚽</span><span class="sc-n">Soccer</span></div>
+      <div class="sc" onclick="pick(this,'sport','Track')"><span class="sc-ico">🏃</span><span class="sc-n">Track</span></div>
+      <div class="sc" onclick="pick(this,'sport','Swimming')"><span class="sc-ico">🏊</span><span class="sc-n">Swimming</span></div>
+      <div class="sc" onclick="pick(this,'sport','Gym')"><span class="sc-ico">🏋️</span><span class="sc-n">Gym</span></div>
+      <div class="sc" onclick="pick(this,'sport','Cricket')"><span class="sc-ico">🏏</span><span class="sc-n">Cricket</span></div>
+      <div class="sc" onclick="pick(this,'sport','Rugby')"><span class="sc-ico">🏉</span><span class="sc-n">Rugby</span></div>
+      <div class="sc" onclick="pick(this,'sport','General')"><span class="sc-ico">💥</span><span class="sc-n">General</span></div>
+    </div>
+    <button class="cta" id="sport-next" onclick="goStep(3)" disabled>Next →</button>
+    <button class="cta-out" onclick="goStep(1)">← Back</button>
+  </div>
+
+  <div class="ca hidden" id="s3">
+    <p style="color:var(--m);font-size:.76rem;margin-bottom:.28rem;">Step 3</p>
+    <h2 style="font-family:var(--fh);font-size:1.1rem;font-weight:800;margin-bottom:.25rem;">What do you want to work on?</h2>
+    <p style="font-size:.78rem;color:var(--m);margin-bottom:.85rem;" id="fsub">Choose your focus for today</p>
+    <div class="fgrid" id="fgrid"></div>
+    <button class="cta" id="focus-next" onclick="goStep(4)" disabled>Build My Plan →</button>
+    <button class="cta-out" onclick="goStep(2)">← Back</button>
+  </div>
+
+  <div class="hidden" id="s4">
+    <div class="ai-tip"><div class="ai-tip-h">✦ Coach Aria says</div><span id="tip-txt"></span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem;">
+      <p class="lbl" style="margin:0;">Your drills</p>
+      <button onclick="goStep(1)" style="font-size:.7rem;color:var(--a);background:none;border:none;cursor:pointer;font-family:var(--fb);">↺ Start over</button>
+    </div>
+    <div id="drill-list"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v cv2" id="stat-xp">1,240</div><div class="l">XP</div></div>
+    <div class="stat"><div class="v cv" id="stat-wo">12</div><div class="l">Workouts</div></div>
+    <div class="stat"><div class="v cv3" id="stat-w">6/8</div><div class="l">Water</div></div>
+    <div class="stat"><div class="v cred" id="stat-sl">7.5h</div><div class="l">Sleep</div></div>
+  </div>
+</div>
+
+<!-- COACH -->
+<div class="page" id="page-coach">
+  <div class="chat-wrap">
+    <div class="ch">
+      <div class="cav">🤖</div>
+      <div><h3>Coach Aria</h3><p>● AI Sports Coach — ask me anything</p></div>
+    </div>
+    <div class="msgs" id="msgs">
+      <div class="msg ai"><div class="av ai-av">🤖</div><div class="bub">Yo! I'm Coach Aria 🔥 Ask me anything about training, nutrition, recovery, or sports performance. I've got you!</div></div>
+    </div>
+    <div class="qbar">
+      <button class="qb" onclick="sendQ('Give me a 15-min warmup routine')">⚡ Warmup</button>
+      <button class="qb" onclick="sendQ('What should I eat before a game?')">🥗 Pre-game food</button>
+      <button class="qb" onclick="sendQ('How do I get faster?')">🏃 Get faster</button>
+      <button class="qb" onclick="sendQ('I feel sore, what should I do?')">😣 Sore muscles</button>
+      <button class="qb" onclick="sendQ('Give me a mental focus tip for competition')">🧠 Mental game</button>
+    </div>
+    <div class="cin-row">
+      <input class="cin" id="cin" placeholder="Ask your coach anything..." onkeydown="if(event.key==='Enter')chatSend()"/>
+      <button class="sbtn" onclick="chatSend()">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRACK -->
+<div class="page" id="page-track">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+    <div class="card">
+      <p class="lbl">💧 Water</p>
+      <div style="font-size:1.3rem;font-family:var(--fh);font-weight:800;color:var(--a3)"><span id="wc">6</span><span style="font-size:.78rem;color:var(--m)">/8</span></div>
+      <div class="pbar"><div class="pf" id="wb" style="width:75%;background:var(--a3)"></div></div>
+      <div class="wbtns" id="wbtns"></div>
+    </div>
+    <div class="card">
+      <p class="lbl">🏃 Activity</p>
+      <div style="font-size:1.3rem;font-family:var(--fh);font-weight:800;color:var(--a2)"><span id="mc2">35</span><span style="font-size:.78rem;color:var(--m)"> min</span></div>
+      <div class="pbar"><div class="pf" id="mb" style="width:58%;background:var(--a2)"></div></div>
+      <button class="cta" style="padding:.52rem;" onclick="logAct()">+ Log</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="font-family:var(--fh);font-size:.98rem;font-weight:700;margin-bottom:.58rem;">😴 Sleep Tracker</h2>
+    <div style="display:flex;align-items:baseline;gap:5px;margin-bottom:.22rem;">
+      <span style="font-size:1.45rem;font-family:var(--fh);font-weight:800;color:var(--a)" id="slp-v">7.5</span>
+      <span style="color:var(--m);font-size:.79rem;">hrs last night</span>
+      <span id="slp-s" style="margin-left:auto;font-size:.72rem;color:var(--a3);">✓ Good sleep!</span>
+    </div>
+    <div class="slp-grid" id="slp-grid"></div>
+    <div class="slp-ir">
+      <div class="sliw"><label>Bedtime</label><input type="time" class="ti-in" id="bed" value="22:30"></div>
+      <div class="sliw"><label>Wake up</label><input type="time" class="ti-in" id="wake" value="06:00"></div>
+    </div>
+    <button class="cta" onclick="logSleep()">Log Sleep</button>
+  </div>
+  <div class="card">
+    <h2 style="font-family:var(--fh);font-size:.98rem;font-weight:700;margin-bottom:.58rem;">🥗 Nutrition Log</h2>
+    <div class="ml" id="ml">
+      <div class="mi"><span>Oatmeal + banana</span><span class="mt breakfast">Breakfast</span></div>
+      <div class="mi"><span>Chicken rice bowl</span><span class="mt lunch">Lunch</span></div>
+      <div class="mi"><span>Protein bar</span><span class="mt snack">Snack</span></div>
+    </div>
+    <div class="mf">
+      <input class="min-in" id="mi2" placeholder="What did you eat?" onkeydown="if(event.key==='Enter')addMeal()"/>
+      <select class="min-in" id="mt2" style="width:105px;cursor:pointer;"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option></select>
+      <button class="ab" onclick="addMeal()">Add</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="font-family:var(--fh);font-size:.98rem;font-weight:700;margin-bottom:.52rem;">This week</h2>
+    <div class="act-list" id="act-list">
+      <div class="act-item"><span>🏀 Basketball drills</span><span class="cv3">45 min</span></div>
+      <div class="act-item"><span>🏋️ Upper body strength</span><span class="cv3">30 min</span></div>
+      <div class="act-item"><span>🏃 Interval sprints</span><span class="cv3">25 min</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHALLENGES -->
+<div class="page" id="page-challenges">
+  <div class="ca" style="padding:1.05rem 1.22rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div><h2 style="font-family:var(--fh);font-size:1.05rem;font-weight:800;margin-bottom:2px;">Weekly Challenges</h2><p style="font-size:.76rem;color:var(--m);">Complete to earn XP</p></div>
+      <div style="text-align:right;"><div style="font-family:var(--fh);font-size:1.3rem;font-weight:800;color:var(--a)" id="xp-disp">1,240</div><div style="font-size:.65rem;color:var(--m);">Total XP</div></div>
+    </div>
+    <div class="pbar" style="margin-top:.52rem;height:8px;"><div class="pf" id="xp-bar" style="width:62%;background:var(--a)"></div></div>
+    <div style="font-size:.68rem;color:var(--m);margin-top:2px;">62% to Level 8</div>
+  </div>
+  <p class="lbl">This week</p>
+  <div id="ch-list" style="display:flex;flex-direction:column;gap:.58rem;"></div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────
+const S={mood:'',sport:'',focus:'',xp:1240,water:6};
+let sleepData=[7.5,6,8,7,9,6.5,7.5];
+const days=['M','T','W','T','F','S','S'];
+let chatHist=[];
+
+// ── NAV ────────────────────────────────
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  if(btn)btn.classList.add('on');
+}
+
+// ── STEP FLOW ──────────────────────────
+function updDots(n){
+  for(let i=0;i<4;i++){const d=document.getElementById('sd'+i);d.className='sd'+(i<n-1?' done':i===n-1?' act':'');}
+  document.getElementById('slbl').textContent=`Step ${n} of 4`;
+}
+function goStep(n){
+  [1,2,3,4].forEach(i=>{const e=document.getElementById('s'+i);if(e)e.classList.add('hidden');});
+  document.getElementById('s'+n).classList.remove('hidden');
+  updDots(n);
+  if(n===3)buildFocus();
+  if(n===4)buildPlan();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function pick(el,type,val){
+  const selClass={mood:'mc',sport:'sc',focus:'fc'}[type];
+  el.parentElement.querySelectorAll('.'+selClass).forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');S[type]=val;
+  const btn={mood:'mood-next',sport:'sport-next',focus:'focus-next'}[type];
+  if(btn)document.getElementById(btn).disabled=false;
+}
+
+// ── FOCUS AREAS ─────────────────────────
+const focusMap={
+  Basketball:[{id:'skills',ico:'🏀',t:'Ball Skills',s:'Dribbling & handles'},{id:'shooting',ico:'🎯',t:'Shooting',s:'Form & finishing'},{id:'defense',ico:'🛡️',t:'Defence',s:'Footwork & positioning'},{id:'athletic',ico:'💪',t:'Athleticism',s:'Speed & vertical'}],
+  Soccer:[{id:'technical',ico:'⚽',t:'Technical Skills',s:'Passing & first touch'},{id:'shooting',ico:'🎯',t:'Shooting',s:'Strike & finishing'},{id:'fitness',ico:'💨',t:'Match Fitness',s:'Sprints & endurance'},{id:'defending',ico:'🛡️',t:'Defending',s:'Press & positioning'}],
+  Track:[{id:'sprint',ico:'⚡',t:'Sprint Speed',s:'Drive & acceleration'},{id:'endurance',ico:'🏃',t:'Endurance',s:'Tempo & intervals'},{id:'power',ico:'💪',t:'Explosive Power',s:'Plyometrics & strength'},{id:'mobility',ico:'🧘',t:'Mobility',s:'Flexibility & recovery'}],
+  Swimming:[{id:'technique',ico:'🏊',t:'Stroke Technique',s:'Catch & pull'},{id:'turns',ico:'🔄',t:'Turns & Starts',s:'Flip turns & race starts'},{id:'kick',ico:'🦵',t:'Kick Sets',s:'Leg strength & technique'},{id:'fitness',ico:'💪',t:'Swim Fitness',s:'Sets & intervals'}],
+  Gym:[{id:'lower',ico:'🦵',t:'Lower Body',s:'Squats & deadlifts'},{id:'upper',ico:'💪',t:'Upper Body',s:'Push & pull'},{id:'core',ico:'🎯',t:'Core & Stability',s:'Planks & rotation'},{id:'hiit',ico:'🔥',t:'HIIT',s:'Circuits & conditioning'}],
+  Cricket:[{id:'batting',ico:'🏏',t:'Batting Technique',s:'Footwork, drives & pulls'},{id:'bowling',ico:'🎳',t:'Bowling',s:'Action, line & length'},{id:'fielding',ico:'🧤',t:'Fielding',s:'Catches & throwing'},{id:'fitness',ico:'💪',t:'Cricket Fitness',s:'Power & speed'}],
+  Rugby:[{id:'power',ico:'💪',t:'Tackle & Power',s:'Contact & strength'},{id:'speed',ico:'⚡',t:'Speed & Agility',s:'Sprints & direction'},{id:'skills',ico:'🏉',t:'Ball Handling',s:'Passing & catches'},{id:'fitness',ico:'🏃',t:'Match Fitness',s:'High-intensity endurance'}],
+  General:[{id:'hiit',ico:'🔥',t:'HIIT & Cardio',s:'Circuits & fat burn'},{id:'strength',ico:'💪',t:'Full Body Strength',s:'Bodyweight & weighted'},{id:'flexibility',ico:'🧘',t:'Flexibility',s:'Yoga & stretching'},{id:'speed',ico:'⚡',t:'Speed & Agility',s:'Ladder & reaction drills'}]
+};
+function buildFocus(){
+  const areas=focusMap[S.sport]||focusMap['General'];
+  document.getElementById('fsub').textContent=`What to work on in ${S.sport} today?`;
+  const g=document.getElementById('fgrid');g.innerHTML='';
+  areas.forEach(a=>{g.innerHTML+=`<div class="fc" onclick="pick(this,'focus','${a.id}')"><div class="fc-ico">${a.ico}</div><div class="fc-t">${a.t}</div><div class="fc-s">${a.s}</div></div>`;});
+  S.focus='';document.getElementById('focus-next').disabled=true;
+}
+
+// ── DRILL DATABASE ──────────────────────
+const DB={
+  'skills':{sport:'Basketball',tip:'Your handles are your first weapon — be so smooth with the ball that defenders never know which way you\'re going.',
+    drills:[
+      {ico:'🏀',col:'p',name:'Two-Ball Dribbling',dur:'10 min',sets:'3 sets × 60s',int:'med',sum:'Train both hands simultaneously to build ambidextrous control and rhythm.',
+       steps:[{t:'Setup',d:'Stand in athletic stance — feet shoulder-width, knees bent, back straight. Hold one ball in each hand at hip height, eyes up.'},{t:'Simultaneous bounce',d:'Bounce both balls at the same time for 10 reps, then alternate (left down as right comes up) for 10 reps. Keep eyes UP — never watch the balls.'},{t:'Walk & dribble',d:'Take 5 steps forward dribbling both simultaneously, 5 steps back. Focus on keeping the rhythm even as you move.'},{t:'Speed rounds',d:'50% speed for 20s → 75% for 20s → max speed for 20s. Rest 30s between sets. Mistakes at speed are fine — that\'s the goal.'},{t:'Key coaching point',d:'If a ball escapes, reset immediately. The two-ball drill trains your weaker hand hardest — most improvement happens in the first 10 days of doing this consistently.'}]},
+      {ico:'🔁',col:'o',name:'Crossover & Through-Legs Combo',dur:'8 min',sets:'4 sets × 45s',int:'hard',sum:'Combine crossover and between-legs in sequence to build game-ready handles under pressure.',
+       steps:[{t:'Low stance first',d:'Bend knees so your hips are below your waist — imagine sitting on a low chair. Ball should be below knee height for a tight, low dribble that\'s hard to steal.'},{t:'Crossover pattern',d:'Dribble right → sharp crossover to left → crossover back. 10 in a row. Each crossover should be low, fast, and controlled — not looping.'},{t:'Between-legs pattern',d:'Right hand dribble → step left foot forward → push ball through legs to left hand → step right foot forward → push back. 10 reps each way.'},{t:'Combination sequence',d:'Now chain them: 2 crossovers → 1 between-legs → 2 crossovers → 1 behind-back. Repeat for the full 45s. This is an actual game move chain.'},{t:'Key coaching point',d:'Speed alone doesn\'t beat defenders — change of pace and direction does. Practice this combo slow until smooth, then gradually push the tempo over weeks.'}]},
+      {ico:'👁️',col:'g',name:'Eyes-Up Chair Dribble',dur:'12 min',sets:'6 reps of full course',int:'easy',sum:'Navigate a cone/chair course while keeping your eyes up to simulate court awareness.',
+       steps:[{t:'Course setup',d:'Set 5 chairs or cones in a staggered line, 1.5m apart. Each represents a defender you must get past without watching the ball.'},{t:'Weave through',d:'Dribble with strong hand approaching each chair, crossover to weak hand as you pass it. Use your body to shield the ball on the way through.'},{t:'Eyes-up challenge',d:'Have someone hold up a number of fingers as you pass each cone — call out the number without looking down. If you can\'t, you\'re still too ball-focused.'},{t:'Speed progression',d:'Rep 1 at 50% → Rep 2 at 60% → Reps 3-4 at 80% → Reps 5-6 at full game speed. Track your time and try to beat it each session.'},{t:'Key coaching point',d:'Elite point guards can dribble at full speed without ever glancing at the ball. That\'s the goal of this drill. It takes 2-3 weeks of daily practice before it starts feeling natural.'}]}
+    ]},
+  'batting':{sport:'Cricket',tip:'Great batting starts before the ball is bowled — your setup, trigger, and watchfulness determine everything that follows.',
+    drills:[
+      {ico:'🏏',col:'p',name:'Front Foot Drive — Shadow & Tee',dur:'15 min',sets:'3 × 15 reps each shot',int:'med',sum:'Build the off drive, straight drive and on drive using shadow work then real ball contact.',
+       steps:[{t:'Grip & stance check',d:'V\'s of both hands pointing toward the outside edge. Top hand does 70% of the work — bottom hand guides. Feet shoulder-width, weight on balls of feet, slight forward press as bowler approaches.'},{t:'Off drive shadow × 15',d:'Step forward with lead foot to pitch of ball, lead elbow HIGH, drive through the line toward extra cover. Head OVER the ball — if you\'re falling away, your head is drifting off the line.'},{t:'Straight drive shadow × 15',d:'Same footwork but bat goes straight through toward the bowler. Think of pushing the bat face toward mid-on/mid-off gap. High follow-through, full extension.'},{t:'Tee/feed work',d:'Repeat both drives with a tee or partner feeding at good length, full. Set a cone at extra cover and one straight — aim for them. Mis-hit to mid-wicket on the off drive means head falling off the ball.'},{t:'Key coaching point',d:'The front foot must go TO the pitch of the ball, not just forward. A half-step leaves you neither driving nor defending — it\'s the most common batting error in juniors.'}]},
+      {ico:'🎯',col:'o',name:'Back Foot Cut & Pull Drill',dur:'12 min',sets:'3 × 12 reps each shot',int:'hard',sum:'Develop attacking back-foot play for short-pitched deliveries on both sides of the wicket.',
+       steps:[{t:'Back foot movement',d:'For short balls: push back foot toward off stump AND across simultaneously. This is back-and-across, not just straight back. It creates room and puts you in position to hit through the ball.'},{t:'Cut shot mechanics',d:'Ball short and wide outside off: weight transfers to back foot, bat comes from above shoulder height, punch square of the wicket. Head still, eyes on ball through contact. Don\'t roll wrists early.'},{t:'Pull shot mechanics',d:'Ball short on leg to middle: back foot goes back-and-across, pivot on back foot, arms swing horizontally, contact ball in FRONT of your body. Roll wrists after contact to keep it down.'},{t:'Throw-down drill',d:'Partner throws from 5-6m at short length. Alternate: 3 cuts then 3 pulls. Call the shot type BEFORE the throw so you commit to moving correctly before the ball arrives.'},{t:'Key coaching point',d:'Most pull shot mistakes happen with weight on the front foot — you top-edge or sky it. If that\'s happening, you haven\'t moved back far enough. Fix the footwork first, the shot will follow.'}]},
+      {ico:'👣',col:'g',name:'Crease Footwork Ladder',dur:'8 min',sets:'4 sets × 90s',int:'easy',sum:'Use an agility ladder to train the quick, precise footwork batters need to reach the pitch of the ball.',
+       steps:[{t:'Ladder setup',d:'Lay agility ladder horizontally. Treat the far end as the crease line. You\'re training the movements that get you to the pitch of different deliveries.'},{t:'Forward press pattern',d:'Step into first rung (trigger) → stride through next 3 rungs (driving to pitch) → recover back to start. 10 reps. This is your front foot drive footwork in isolation.'},{t:'Back foot pattern',d:'Quick step back through 2 rungs → move across to off stump line. 10 reps. This is your cut shot and back-foot defence footwork.'},{t:'Combination',d:'Trigger → 2 forward steps → 3 back steps → back-and-across. This simulates reading the length and adjusting mid-movement. 10 full sequences.'},{t:'Key coaching point',d:'Batters who move decisively and early give themselves time to play the shot. Batters who are late always play rushed, cramped strokes. Footwork speed is trainable — 10 mins a day for 3 weeks transforms your movement.'}]}
+    ]},
+  'bowling':{sport:'Cricket',tip:'Consistency beats variety at every level below international cricket — master landing the ball where you want before worrying about swing or seam.',
+    drills:[
+      {ico:'🎳',col:'p',name:'Run-Up & Delivery Action Drill',dur:'15 min',sets:'20 deliveries total',int:'hard',sum:'Build a repeatable, consistent run-up and delivery action to improve control and reduce injuries.',
+       steps:[{t:'Mark your run-up',d:'Walk back from the crease at your natural pace and mark the start. Your run-up must feel completely natural — no speeding up or slowing down in the last few strides.'},{t:'Bound position',d:'The pre-delivery bound is critical: front arm high pointing at target, back foot lands parallel to crease, hips and shoulders COILED sideways — not open. This creates the energy for your action.'},{t:'Delivery stride',d:'Drive front foot DOWN hard, knee braced straight on landing — don\'t let it collapse. Bowling arm must be high at release — ear-level or above. Low arm = pace off, accuracy off.'},{t:'10 reps at 60%',d:'First 10 deliveries at 60% focusing entirely on action repetition. Every delivery: bound position → front arm high → front foot brace → high arm. Quality over pace.'},{t:'Key coaching point',d:'Film yourself at 60% and 85% pace. If your actions look the same, it\'s grooved. If they differ at pace, you\'re reverting to bad habits under pressure — slow down and repeat the drill.'}]},
+      {ico:'🎯',col:'o',name:'Line & Length Targeting',dur:'12 min',sets:'30 deliveries at target',int:'med',sum:'A targeting drill to build the habit of landing on a good length on off stump consistently.',
+       steps:[{t:'Set up target',d:'Place a coin, tape cross or folded cloth at good length — roughly 5-6m from the batting crease on off-stump line. This is your primary target for every delivery today.'},{t:'Good length × 15',d:'Bowl at the target, aiming within 30cm. Say out loud before each delivery: "land on the cross." Count how many land in the zone. Track your percentage every session.'},{t:'Off stump line',d:'Next 10 deliveries just outside off stump — tight enough that the batter can\'t leave safely, far enough to create edge chances. This is the most dangerous line in cricket.'},{t:'Yorker practice × 5',d:'Aim for the base of the stumps. Bowl it slightly slower — it\'s a deliberate weapon. Even if accuracy is off, practice the feel and trajectory of a proper yorker length.'},{t:'Key coaching point',d:'Track your accuracy percentage every session and write it down. Target: 70% of deliveries in the zone. Most junior bowlers are below 50%. Consistent improvement of 5% per month is excellent progress.'}]},
+      {ico:'🌀',col:'g',name:'Seam Discipline & Wrist Position',dur:'10 min',sets:'20 slow deliveries',int:'easy',sum:'Train your hand position to hold the seam upright for consistent movement off the pitch.',
+       steps:[{t:'Grip check',d:'Index and middle fingers on top of the seam side by side, thumb underneath on the seam. Ring and little fingers resting on the side — they don\'t squeeze. Grip firmly but not tightly.'},{t:'Seam upright drill',d:'Before every delivery, hold the ball up and check: is the seam perfectly vertical? Commit to maintaining that throughout your entire action. Bowl at 50% pace.'},{t:'Wrist behind the ball',d:'At release, wrist should be directly BEHIND the ball, not cocking to one side. If you fan the ball outward, you\'ve rotated your wrist — this kills seam position and direction.'},{t:'Check your deliveries',d:'After 5 slow deliveries, walk down and check where the ball landed. Look at the scuff pattern — if the seam mark is angled, you\'re releasing with a rotated wrist.'},{t:'Key coaching point',d:'Seam movement only happens with an upright seam. Even one dedicated seam discipline session per week will show visible results in movement within a month.'}]}
+    ]},
+  'fielding':{sport:'Cricket',tip:'Brilliant fielding saves more runs than most batting or bowling performances — every run you save directly impacts the scoreboard.',
+    drills:[
+      {ico:'🧤',col:'p',name:'Ground Fielding — Barrier & Attack',dur:'12 min',sets:'3 × 8 reps each technique',int:'med',sum:'Master the two core ground fielding techniques: long barrier for safety and aggressive pick-up for run-outs.',
+       steps:[{t:'Long barrier technique',d:'Sprint to intercept → drop onto one knee (lead knee down, back knee forms the barrier) → hands in front of knee, little fingers together → scoop ball into body → up and throw in one movement.'},{t:'Long barrier drill',d:'Partner rolls ball 5m away at different angles. Sprint, get into position, return. 8 reps each side. Get LOW early — players who arrive upright let the ball through their legs.'},{t:'Aggressive pick-up',d:'For run-out situations: sprint at the ball → bend at KNEES not the back → pick up with dominant hand outside the ball → one smooth motion into throw. Zero pause between pick-up and release.'},{t:'Pick-up & throw drill',d:'Partner rolls ball at pace from 10m. You sprint in, pick up, throw at stumps or target. 8 reps each side. From ball leaving partner\'s hand to stumps broken should be under 2 seconds.'},{t:'Key coaching point',d:'The throw starts at your feet — momentum from sprinting into the ball powers a flat throw. If you stop your feet before throwing, the ball floats and loses pace. Stay moving through the throw.'}]},
+      {ico:'🙌',col:'o',name:'High Catch & Skier Drill',dur:'10 min',sets:'20 catches total',int:'easy',sum:'Build the technique and composure to take catches under pressure including the dreaded skier.',
+       steps:[{t:'Basic high catch',d:'Partner throws ball high. Position yourself UNDER the ball early — don\'t wait for it to come to you. Both hands up, fingers spread, eyes tracking the ball all the way into the hands.'},{t:'Reverse cup position',d:'For catches above head height: fingers point UP, palms face sky. Don\'t let the ball hit your palms flat — fingers absorb the impact. Catch at eye level if you can time your movement correctly.'},{t:'Movement to the ball',d:'5 catches starting 3m to the left (move right to catch). 5 catches starting 3m behind (come in). Running catches are harder — keep eyes on the ball, not your feet. Trust your instincts.'},{t:'Calling drill',d:'As soon as you know it\'s yours, shout "MINE!" loudly. Practice this on every catch. It focuses you on the ball and clears teammates — most drops happen because of late or no call.'},{t:'Key coaching point',d:'Skiers are mostly lost because of late movement and late calling. Position yourself early and call loudly — both dramatically increase your catch rate in match situations.'}]},
+      {ico:'💪',col:'g',name:'Throwing Strength & Accuracy',dur:'10 min',sets:'4 sets × 10 throws',int:'med',sum:'Build the arm strength and throwing mechanics needed for flat, accurate outfield returns.',
+       steps:[{t:'Throwing mechanics',d:'Non-throwing shoulder points at target. Step into throw with opposite foot. Pull elbow back into L-shape, drive elbow FORWARD before hand follows. Release over the top — not sidearm.'},{t:'Short throws × 10',d:'From 15m, 10 flat throws at the stumps. Focus entirely on mechanics over distance. Every throw must be flat — if it\'s looping, you\'re muscling it. Use your body rotation.'},{t:'Medium throws × 10',d:'Move back to 30m. 10 throws aiming flat and accurate at the stumps. You\'ll need legs and torso more here — step into it fully and follow through.'},{t:'Long throws × 10',d:'40-50m. These are your outfield returns. Aim within 1m of the stumps. An accurate throw at 70% pace is worth 10 powerful throws that miss by 3m.'},{t:'Key coaching point',d:'Accuracy beats pace every time at this level. Once you can hit the stumps consistently from 40m, start pushing your pace. Never sacrifice accuracy for arm speed — bad habits are hard to break.'}]}
+    ]},
+  'technical':{sport:'Soccer',tip:'Technical quality under pressure is what separates good players from great ones — train with defenders in mind, not in open space.',
+    drills:[
+      {ico:'⚽',col:'p',name:'Wall Passing & First Touch',dur:'12 min',sets:'4 × 3 min rounds',int:'med',sum:'Build one-touch and two-touch passing technique using a wall as your rebounding partner.',
+       steps:[{t:'Basic instep passing',d:'5m from a wall. Pass with instep (inside of foot), receive on the return, immediately pass back. 1 touch to control, 1 touch to pass. 60 passes each foot. Keep eyes up between passes.'},{t:'First touch direction',d:'Receive the ball and take your first touch to the SIDE — not straight back toward the wall. Control it into space. This is the single most important habit in passing — your first touch sets up everything.'},{t:'One-touch passing',d:'Remove the controlling touch entirely. Pass → immediately pass back on one touch. Receive across your body so the one-touch goes in a different direction each time. 40 reps each foot.'},{t:'Pass & move',d:'With a partner 10m apart: pass, then immediately move 3 steps sideways before receiving the return. This simulates the movement pattern used in actual match play — players who stand still get marked.'},{t:'Key coaching point',d:'The pass before the pass matters most. The best players control into a position where the next action is easy. Work on WHERE your first touch sets you up, not just the touch itself.'}]},
+      {ico:'🎯',col:'o',name:'Strike Technique & Placement',dur:'15 min',sets:'40 total strikes',int:'med',sum:'Build a technically sound, powerful shot using laces and instep curl technique.',
+       steps:[{t:'Laces drive setup',d:'Standing 12m from goal. Non-kicking foot beside the ball. Knee over the ball as you strike — this is what keeps the shot low. If the ball balloons, your knee is behind the ball.'},{t:'Laces drive × 10',d:'Strike through the middle of the ball with laces (top of foot). Follow through toward target. Ball should stay low and hard. 5 at each bottom corner.'},{t:'Instep curl × 10',d:'Approach from slight angle. Strike inside half of ball with instep. Follow through across body. Ball should bend toward the far post. This is your go-to scoring shot in tight angles.'},{t:'First-time finish × 10',d:'Partner serves balls from wide. Strike without controlling — first touch is the shot. This is the hardest skill in finishing. Focus on getting body over ball and head down at contact.'},{t:'Key coaching point',d:'Where the non-kicking foot points is where the ball goes. If you\'re missing right consistently, your planted foot is pointing right. Fix the foot first — accuracy will follow immediately.'}]},
+      {ico:'💨',col:'g',name:'Soccer Sprint Intervals',dur:'20 min',sets:'3 rounds with 3 min rest',int:'hard',sum:'Match-specific fitness that mirrors the real sprint patterns inside a 90-minute game.',
+       steps:[{t:'30m sprint × 6',d:'Full sprint 30m, walk back recovery. Replicate forward runs, counter-attacks and tracking back. 6 reps with 30-45s walk between each. Focus on explosive starts, not just top speed.'},{t:'10m burst × 8',d:'From standing start, 8 × 10m sprints with 20s rest. Most soccer sprints are under 10m. These train the explosive start that gets you to the ball first.'},{t:'Shuttle run',d:'Cones at 0m, 10m, 20m. Sprint to 10m, back to 0, to 20m, back to 0. Rest 45s. Repeat 5 times. Tests and builds your change-of-direction speed under fatigue.'},{t:'Ball-integrated sprint',d:'Sprint 20m, receive a pass (or touch a cone), take 2 touches, pass back, jog back. The touch in the middle mirrors match reality — you never sprint to nothing in a game.'},{t:'Key coaching point',d:'You sprint between 800-1200m in a typical match — in 30-50 short bursts. Long runs don\'t prepare you for this. Short, repeated sprints with active recovery is your real match fitness formula.'}]}
+    ]},
+  'sprint':{sport:'Track',tip:'Speed is a skill, not just a gift — the right mechanics, consistently trained, will make anyone faster.',
+    drills:[
+      {ico:'⚡',col:'o',name:'Drive Phase Acceleration',dur:'15 min',sets:'8 × 20m accelerations',int:'hard',sum:'The first 20m of a sprint is won or lost in the drive phase — this drill isolates and develops it.',
+       steps:[{t:'Starting position',d:'3-point stance: dominant foot back, back knee near ground, front knee at 90°, hands under shoulders. Eyes down at 45° — NOT up. Head up too early means hips rise too early, killing your drive phase.'},{t:'First 3 steps',d:'Drive back leg forward aggressively — think "push the ground away behind you." Body angle should be around 45° for the first 3 steps. You should feel like you\'re falling forward into acceleration.'},{t:'Steps 3-8 transition',d:'Gradually rise from your forward lean. By step 8 you should be about 80% upright. Rising too early brakes you. Rising too late wastes your top-end potential. It\'s a controlled transition.'},{t:'Wall drive drill',d:'Stand 1m from wall, lean at 45°. Drive alternate knees up to 90° in rapid rhythm — left, right, left. 3 sets × 10 each leg. This trains drive mechanics without full running fatigue.'},{t:'Key coaching point',d:'Short, fast ground contact time separates fast from slow. Think of your feet as hot coals — get off the ground as quickly as possible. Push back, not forward. Reach less, drive more.'}]},
+      {ico:'🏃',col:'p',name:'Tempo Intervals',dur:'25 min',sets:'4 × 600m at 75%',int:'med',sum:'Build your aerobic base and train your body to run efficiently at race-relevant pace.',
+       steps:[{t:'Warm-up',d:'5 min easy jog + dynamic stretches: leg swings, high knees, butt kicks. Never skip the warmup — cold muscles cannot hold good form and injury risk spikes significantly.'},{t:'75% effort feel',d:'Tempo pace should feel "comfortably hard" — you can say a short sentence but not hold a conversation. You should finish each interval feeling tired but not destroyed. If you can\'t talk at all, slow down.'},{t:'600m × 4',d:'Run 600m at tempo pace. Rest exactly 2 minutes between reps (walk, don\'t sit). Aim to run each interval within 5 seconds of each other — even pacing matters more than fast pacing.'},{t:'Form check each rep',d:'Pick one cue per interval: (1) tall posture, (2) relaxed shoulders, (3) arms at 90° driving back, (4) foot landing under hip. Rotate through them. Form under fatigue is where real improvement locks in.'},{t:'Key coaching point',d:'Easy days must be EASY so hard days can be HARD. If every run is medium, you adapt to medium. Real improvement requires both genuine easy runs and genuinely hard ones — the contrast is the training stimulus.'}]},
+      {ico:'💪',col:'g',name:'Bounding & Plyometrics',dur:'15 min',sets:'3 rounds with 2 min rest',int:'hard',sum:'Build explosive ground force — the physical quality that drives acceleration and jumping ability.',
+       steps:[{t:'Squat jumps × 10',d:'Feet shoulder-width. Squat to parallel → explode upward reaching maximum height → land softly with bent knees. Reset fully between reps — no bouncing. Every rep is maximum effort.'},{t:'Single-leg hops × 8 each',d:'Hop forward on one foot for 8 hops. Drive the opposite knee up on each hop and land on a soft, slightly bent knee. Goal is maximum distance per hop, not maximum speed.'},{t:'Bounding × 30m',d:'Exaggerated running strides — push off hard from each foot, maximum ground coverage per stride. Drive opposite knee up aggressively. Feels unnatural at first but rapidly builds leg power.'},{t:'Depth drops',d:'Stand on a box 30cm high. Step off (not jump) → land and immediately absorb into a quarter squat → hold still for 2 seconds. Teaches reactive landing mechanics. 10 reps.'},{t:'Key coaching point',d:'Plyometrics train your nervous system, not just your muscles. Do them when fresh — never at the end of a session when fatigued. Always maximum intent, never going through the motions.'}]}
+    ]},
+  'lower':{sport:'Gym',tip:'Lower body strength is the foundation of almost every athletic movement — build it patiently and everything else improves.',
+    drills:[
+      {ico:'🏋️',col:'o',name:'Back Squat Programme',dur:'20 min',sets:'4 × 6 reps at 75-80% max',int:'hard',sum:'The most powerful lower body exercise — master the technique before chasing heavier weight.',
+       steps:[{t:'Setup',d:'Bar on upper traps (high bar) or rear delts (low bar). Grip just outside shoulder width. Chest up, brace core like you\'re about to take a punch to the stomach. Feet shoulder-width, toes slightly out.'},{t:'The descent',d:'Push knees OUT in the direction of your toes as you sit back and down. Descend until hip crease is at or below knee level (parallel or deeper). Take 3 seconds to descend — don\'t drop.'},{t:'The drive',d:'Drive the floor away from you. Think "knees out, chest up." Don\'t let heels rise or lower back round. Full hip and knee extension at the top on every rep.'},{t:'Romanian Deadlift superset',d:'After each squat set, immediately do 8 RDLs: hinge at hips keeping back flat → lower bar down legs to mid-shin → squeeze glutes to drive back up. Targets the posterior chain the squat doesn\'t.'},{t:'Key coaching point',d:'Film your squats from the side every few sessions — forward lean, knee cave and short depth are invisible when you\'re actually doing them. One video teaches you more than months of blind lifting.'}]},
+      {ico:'💪',col:'p',name:'Upper Body Push Day',dur:'20 min',sets:'4 × 6-8 reps',int:'med',sum:'Build upper body pressing strength through horizontal (bench) and vertical (overhead) planes.',
+       steps:[{t:'Bench press setup',d:'Lie with eyes under the bar. Grip slightly wider than shoulder-width. Pull shoulder blades back and down — this creates a stable base and protects your shoulders. Feet flat, slight lower back arch.'},{t:'Bench execution',d:'Unrack → lower to lower chest, elbows at 45-75°. Touch chest gently → press back up in slight arc toward face. Full extension but don\'t lock elbows aggressively. Controlled descent, powerful press.'},{t:'Overhead press',d:'Bar or dumbbells at shoulder height, elbows slightly in front. Brace core hard. Press straight up, moving head back to clear the bar. Lock out at top. Lower under full control.'},{t:'Tricep superset',d:'Finish each press set with 10 close-grip push-ups or parallel bar dips. Burns the triceps while already fatigued — highly effective for both size and lockout strength.'},{t:'Key coaching point',d:'Pulling shoulder blades together and down before every bench set prevents shoulder impingement. Loose shoulder blades on the bench is the number one cause of shoulder injuries in gym training.'}]},
+      {ico:'🎯',col:'g',name:'Athletic Core Circuit',dur:'15 min',sets:'3 rounds × 45s per exercise',int:'med',sum:'Train anti-rotation, anti-extension and rotational core strength — the types used in real sport.',
+       steps:[{t:'Dead bug',d:'Lie on back, arms up, knees at 90°. Lower right arm and left leg simultaneously until just above the floor. Return and repeat opposite side. Keep lower back PRESSED into the floor the entire time.'},{t:'RKC Plank',d:'Forearm plank but actively try to drag elbows toward feet while simultaneously trying to bring knees toward elbows. Neither moves. This tension makes it 3× harder than a normal plank — 45 seconds is brutal.'},{t:'Pallof press',d:'Band or cable at chest height, stand side-on to anchor. Press straight out and hold 2s, return. The challenge is RESISTING rotation — your core works hardest when you don\'t rotate. 45s each side.'},{t:'Hanging knee tucks',d:'Hang from a bar, pull knees to chest in controlled movement. No swinging. Lower slowly. Trains hip flexors and lower abs used in nearly every athletic movement.'},{t:'Key coaching point',d:'A strong core resists force, it doesn\'t just create it. The ability to stay stiff and stable under load is what protects your spine and transfers power from legs to arms in sport.'}]}
+    ]},
+  'hiit':{sport:'Gym',tip:'HIIT done right is one of the most time-efficient workouts available — but you must truly go hard on the work periods.',
+    drills:[
+      {ico:'🔥',col:'r',name:'Tabata Circuit',dur:'20 min',sets:'4 Tabatas with 1 min rest',int:'hard',sum:'20 seconds maximum effort, 10 seconds rest, 8 rounds — one of the most effective conditioning protocols.',
+       steps:[{t:'Tabata format',d:'20s MAXIMUM effort → 10s rest → repeat 8 times = 4 minutes. This is one Tabata. Rest 1 minute between Tabatas. 4 Tabatas = 16 minutes of actual work with just enough rest to repeat it.'},{t:'Tabata 1: Burpees',d:'Full burpee: squat → jump feet to plank → chest to floor → push up → feet forward → jump with arms overhead. Every rep counts. Go as fast as possible while keeping form — don\'t half-burpee.'},{t:'Tabata 2: Jump squats',d:'Feet shoulder-width → squat → explode upward → land softly → immediately squat again. Land with bent knees every rep to protect joints and maintain explosiveness throughout.'},{t:'Tabata 3: Mountain climbers',d:'High plank position. Drive knees to chest alternately at maximum speed. Hips STAY LOW — raising hips to avoid the work defeats the purpose. This trains hip flexors and cardio simultaneously.'},{t:'Key coaching point',d:'The 10-second rest is supposed to feel too short. That\'s intentional. If you\'re fully recovered between rounds, you weren\'t working hard enough. Real Tabata should feel genuinely hard by round 4.'}]},
+      {ico:'💪',col:'p',name:'Bodyweight Strength Circuit',dur:'20 min',sets:'3 rounds × 12-15 reps',int:'med',sum:'A full-body bodyweight session targeting every major muscle group with progressive challenge options.',
+       steps:[{t:'Push-ups',d:'Hands just wider than shoulders, body in a straight line head to heels. Lower until chest nearly touches floor. Too easy: elevate feet or add a weighted backpack. Too hard: hands on a raised surface.'},{t:'Bulgarian split squat',d:'Rear foot elevated on chair or bench, front foot 1m forward. Lower until rear knee almost touches floor. Keep front knee over ankle. This is harder than a regular squat — work up to bodyweight slowly.'},{t:'Inverted row',d:'Lie under a sturdy table, grip the edge, pull chest up to it with body straight. This is the bodyweight row — one of the most effective back exercises available without equipment.'},{t:'Pike push-up',d:'Start in downward dog position. Lower your head toward the floor by bending elbows. Press back up. Targets shoulders in a way regular push-ups don\'t — the angle mimics an overhead press.'},{t:'Key coaching point',d:'Bodyweight training can be as demanding as gym training if you progress it correctly. Always ask: can I make this harder? Slower tempo, single-leg variations, and pauses at the hardest point all increase difficulty without weights.'}]},
+      {ico:'🧘',col:'g',name:'Full Body Stretch & Recovery',dur:'20 min',sets:'Hold 30-45s each',int:'easy',sum:'A complete flexibility routine for post-workout or rest days targeting all major muscle groups.',
+       steps:[{t:'Pigeon pose (hips)',d:'From lunge, slide front shin horizontal across like a tabletop. Lower hips down. Intense stretch — breathe into it. One of the most effective hip openers you can do. 45s each side.'},{t:'Lying hamstring stretch',d:'Lie on back, loop towel around one foot, straighten leg and pull gently. Keep other leg flat on the floor. Don\'t force it — breathe and let the muscle relax into the stretch. 45s each leg.'},{t:'Thoracic extension over foam roller',d:'Place foam roller perpendicular to spine at mid-back. Arms crossed, slowly extend backward over the roller. Move it up and down the thoracic area (NOT lower back). Unlocks chest and upper back.'},{t:'Doorway chest stretch',d:'Stand in doorway with forearms on the frame. Step through until you feel a stretch across chest and shoulders. Critical for anyone who sits at a desk or uses their phone a lot. Hold 45s.'},{t:'Key coaching point',d:'Flexibility improves with consistency, not intensity. Ten minutes every day beats one 60-minute session per week. Build a 10-minute evening routine and your mobility will transform within 4 weeks.'}]}
+    ]},
+  'power':{sport:'Rugby',tip:'In rugby, contact is unavoidable — the athlete who hits hardest and stays on their feet controls the game.',
+    drills:[
+      {ico:'💪',col:'r',name:'Tackle Bag Contact Circuit',dur:'15 min',sets:'4 rounds',int:'hard',sum:'Build the explosive power and safe technique for effective, low-risk tackling and contact work.',
+       steps:[{t:'Body position',d:'Rugby contact starts low — hips down, chest up, eyes on target. "Low man wins" is the oldest law in contact sports. Head to the side of contact, NEVER leading with the top of your head.'},{t:'Hit and drive on bag',d:'Start 3m from bag. 3-step approach → dip hips on last step → drive through with shoulder at hip height of bag → pump legs continuously after contact. 10 reps each shoulder.'},{t:'Tackle & wrap',d:'Approach at 45°. On contact: cheek to buttock (head behind target\'s hip) → wrap arms tight around thighs → squeeze and drive through. 8 reps each side.'},{t:'Explosive squat to drive',d:'Hold heavy bag or medicine ball: explosive squat → drive up and forward for 5 steps maintaining contact pressure. Rest 45s. 8 reps.'},{t:'Key coaching point',d:'Leg drive AFTER contact separates good tacklers from great ones. Most players make contact and stop. Elite players pump their legs for 3-5 steps after contact — this breaks the ball carrier\'s momentum.'}]},
+      {ico:'⚡',col:'o',name:'Rugby Agility Circuit',dur:'15 min',sets:'3 rounds with 90s rest',int:'hard',sum:'Change-of-direction speed is the most critical physical attribute in rugby — this trains it directly.',
+       steps:[{t:'T-drill',d:'4 cones in T shape (5m stem, 5m each arm). Sprint to middle → shuffle left to end → shuffle all the way right → shuffle back to middle → backpedal to start. Rest 45s. 6 reps.'},{t:'Pro agility 5-10-5',d:'3 cones in a line, 5m apart. Start at middle. Sprint right → sprint back through middle to left → sprint back to middle. Change direction with a low chopped step — not a wide looping turn. 8 reps.'},{t:'Angle cut sprints',d:'Sprint 10m → cut at 45° left for 5m → cut 45° right for 5m. These angles replicate actual direction changes in rugby play. 8 reps alternating cut direction.'},{t:'Reaction sprint',d:'Partner stands behind you and taps left or right shoulder. Sprint in that direction for 10m. React to the tap, not a plan. Trains game-speed decision-making and reactive acceleration. 10 reps.'},{t:'Key coaching point',d:'Deceleration before cuts is as important as acceleration after. You can\'t cut sharply at full speed. Train your deceleration ability and your change-of-direction speed will jump immediately.'}]},
+      {ico:'🏉',col:'p',name:'Rugby Passing Accuracy Drill',dur:'12 min',sets:'4 × 3 min',int:'med',sum:'Accurate rugby passing under pressure — from pop passes to long flat passes off both hands.',
+       steps:[{t:'Pop pass mechanics',d:'Ball at hip height, both hands. Step toward receiver → transfer weight onto that foot → pop with wrist flick — no big follow-through needed. The ball should arrive at the receiver\'s chest without them moving.'},{t:'Flat pass × 20 each side',d:'Stand 8m apart. Pass flat at pace — ball arrives at chest height with pace on it, not looping. Follow through fully, hands pointing at target after release.'},{t:'Weak side practice',d:'10 passes each from left and right sides. Most players have a dominant side — closing the gap now stops it limiting you at higher levels. The weak-side pass is always the one that breaks down under pressure.'},{t:'Catching under pressure',d:'Partner throws at different heights and speeds — at feet, above head, fast, slow. Catch with soft relaxed hands. Don\'t reach early — let the ball come to you. Reaching early causes most dropped passes.'},{t:'Key coaching point',d:'The perfect rugby pass arrives at chest height, with pace, to a running player. It requires timing, accuracy and reading your receiver\'s speed. Prioritize delivery accuracy over distance — an accurate short pass beats an impressive inaccurate long one.'}]}
+    ]},
+  'strength':{sport:'General',tip:'Bodyweight strength is free, requires no equipment, and builds a foundation that transfers to every sport and activity.',
+    drills:[
+      {ico:'💥',col:'o',name:'AMRAP Circuit',dur:'20 min',sets:'As many rounds as possible',int:'hard',sum:'Full-body HIIT with no equipment — count your rounds and beat that number next session.',
+       steps:[{t:'Circuit structure',d:'10 burpees → 15 jump squats → 20 mountain climbers → 10 push-ups → 30s rest → repeat. Count your rounds. Your score is your benchmark to beat next time.'},{t:'Burpee standard',d:'Chest must touch the floor on the way down. Full jump with arms overhead at the top. Half-burpees only train half the exercise — they\'re easier but much less effective.'},{t:'Jump squat landing',d:'Land silently with bent knees. If you\'re landing loudly, you\'re stressing joints and wasting energy. Silent landing = efficient force absorption and better explosiveness on the next rep.'},{t:'Mountain climbers',d:'High plank, hips LOW. Drive knees alternately as fast as possible. Raised hips remove the core challenge — don\'t cheat yourself.'},{t:'Key coaching point',d:'Write down your rounds every session. Improvement is invisible unless you measure it. Even half a round more over 2 weeks is real progress. The body adapts exactly as much as you push it.'}]},
+      {ico:'🧘',col:'g',name:'Full Body Stretch Sequence',dur:'20 min',sets:'Hold 30-45s each',int:'easy',sum:'A complete flexibility routine for rest days or post-workout — targeting every major area.',
+       steps:[{t:'Hip flexor lunge',d:'Low lunge, front knee at 90°, back knee on ground. Push hips FORWARD (not just down). Feel the stretch in the front of your back leg\'s hip. This muscle is chronically tight in most teens. 45s each.'},{t:'90/90 hip rotation',d:'Sit with both legs in 90° positions. Hold the front-leg position for 30s, then lean gently forward over your front shin. Unlocks hip external rotation — critical for all lower body athletic movements.'},{t:'Hamstring with ankle circles',d:'Stand, hinge at hips (NOT lower back) and reach for toes. Once you feel the stretch, add slow ankle circles. The movement keeps it active. Check that your back is flat, not rounded.'},{t:'Calf raises on step',d:'Stand on a step edge on toes. Lower heels below step level slowly (3 count down) → raise up (1 count). 15 reps. Also a strengthening exercise — dual purpose for runners and jumpers.'},{t:'Key coaching point',d:'Ten minutes of stretching every day beats one long session per week every time. The compounding effect of daily mobility work shows dramatically within 3-4 weeks.'}]},
+      {ico:'⚡',col:'p',name:'Speed & Agility Ladder',dur:'15 min',sets:'3 × full ladder series',int:'med',sum:'Develop foot speed, coordination and reactive agility that transfers to any sport.',
+       steps:[{t:'High knees',d:'Step in each square with both feet, driving knees to hip height. Start slow, build to maximum speed over 3 reps. 3 total runs.'},{t:'Lateral shuffle',d:'Stand to the side, shuffle both feet in and out of each square while moving sideways. Trains the lateral quickness used in every team sport. 3 reps each direction.'},{t:'Ickey shuffle',d:'Start outside left: right foot in, left foot in, right foot out right → left foot in, right in, left foot out left. It\'s a pattern — slow first then build speed over 3 reps.'},{t:'Crossover run',d:'Moving diagonally, cross lead foot over trailing foot into each square. Arms pumping. Trains hip mobility and lateral explosiveness. 3 reps each direction.'},{t:'Key coaching point',d:'Agility is about reacting, not just moving fast in a drill. Once you know the patterns, have someone randomly call "GO" at different moments — this trains the reactive speed that actually matters in games.'}]}
+    ]},
+  'technique':{sport:'Swimming',tip:'The catch is where 80% of your propulsion comes from — most swimmers never work on it specifically and leave massive speed gains on the table.',
+    drills:[
+      {ico:'🏊',col:'p',name:'Catch & Pull Progression',dur:'20 min',sets:'6 × 50m with 20s rest',int:'med',sum:'Isolate and develop the early vertical forearm catch — the most important technique element in freestyle.',
+       steps:[{t:'Early vertical forearm (EVF)',d:'As your hand enters the water, set the catch by keeping elbow HIGH and rotating forearm so it faces backward, not down. Think of pressing back against a wall with your forearm and palm — not pushing water down.'},{t:'Fingertip drag drill',d:'Drag fingertips along the water surface during the recovery phase. This forces a high elbow recovery and trains the correct arm entry angle. If you can\'t do this, your elbow is dropping.'},{t:'Fist drill',d:'Swim 25m with closed fists. Forces your forearm to catch and pull the water. When you open your fists, the increased propulsion will feel dramatic — that\'s the correct catch sensation you\'re training for.'},{t:'6-kick-one-stroke',d:'6 kicks → pause → 1 arm stroke → 6 kicks. The pause lets you feel exactly where your hand is and whether your elbow is high before you pull through.'},{t:'Key coaching point',d:'If water sprays up behind your hand during the catch, you\'re pressing DOWN not backward — that\'s wasted energy. A clean catch with no spray means you\'re pulling water toward your feet, which propels you forward.'}]},
+      {ico:'🔄',col:'o',name:'Flip Turn Drill Progression',dur:'15 min',sets:'20 turns total',int:'med',sum:'A step-by-step progression to build a fast, efficient freestyle flip turn from scratch.',
+       steps:[{t:'Somersault drill',d:'In the middle of the pool, away from walls. Somersault without using your hands — just tuck, flip, open. Do 5 until rotation feels natural and comfortable. This removes the wall intimidation.'},{t:'Flip from standing',d:'Stand in shallow water. Practice the flip from standing — as you rotate, place feet on pool floor, push off in streamlined position. Gets you used to the sequence without swimming speed.'},{t:'Flag counting',d:'Backstroke flags are 5m from the wall. Count your strokes from the flags to the wall — usually 2-3 strokes for most teens. Know your exact number so you\'re never guessing the wall distance.'},{t:'Full flip turn × 10',d:'Swim in at moderate pace. At your flag-count: last pull → tuck chin to chest → flip → feet on wall at shoulder-width → push horizontal → streamline → 2-3 dolphin kicks before first stroke.'},{t:'Key coaching point',d:'The push should be horizontal, NOT angled upward. Most beginners push at 45° and pop to the surface too fast, losing speed. Plant feet at wall height, push straight, hold streamline until momentum slows.'}]},
+      {ico:'🦵',col:'g',name:'Kick Set With Board',dur:'20 min',sets:'8 × 50m with 25s rest',int:'med',sum:'Build kick efficiency and leg strength — your kick affects balance and body position as much as propulsion.',
+       steps:[{t:'Kick mechanics',d:'Kick from the HIP, not the knee. Knees slightly bent but mostly straight. Feet relaxed and slightly pigeon-toed. A good kick sounds like rapid light flutter — not loud splashing.'},{t:'Board kick × 4',d:'Arms extended on kickboard, face in water. 50m per rep. Count kick rate — faster, smaller kicks are more efficient than big slow ones. Focus on keeping hips at the surface.'},{t:'Kick on back × 2',d:'On your back, arms by sides. Watch your feet — they should break the surface slightly but not splash heavily. Heavy splash means bent-knee kick. This position removes breathing as a distraction.'},{t:'Kick in streamline × 2',d:'Arms in streamline (one hand on the other, pressed against ears, locked out). Kick only. This is how you leave every wall in a race — the most important kick position for speed.'},{t:'Key coaching point',d:'A weak kick doesn\'t just lose propulsion — it drops your hips and creates drag that slows your whole stroke. Two focused kick sessions per week for 3 weeks will visibly improve your overall race speed.'}]}
+    ]},
+  'fitness':{sport:'Cricket',tip:'Cricket fitness is repeated short-burst explosiveness — not marathon running. Train the way the game actually demands.',
+    drills:[
+      {ico:'💨',col:'p',name:'Cricket Sprint Series',dur:'15 min',sets:'3 rounds with 2 min rest',int:'hard',sum:'Cricket-specific sprint patterns that replicate the movements in batting, bowling and fielding.',
+       steps:[{t:'22-yard sprints × 6',d:'Sprint the full pitch length (22 yards/20m) and back. This mirrors running between wickets exactly. Walk back is your recovery. 6 reps per round — the last 2 should feel hard.'},{t:'Boundary sprint pattern',d:'4 cones at 10m intervals. Sprint to cone 1, touch it, sprint to cone 2, back to 1, to cone 3, back to 1, to cone 4. Mimics chasing a ball to the boundary with changing direction at each stage.'},{t:'Stop-start sprint × 6',d:'Sprint 15m at full pace → stop dead → sprint back 15m. The dead stop is the hardest part — cricket requires many explosive starts from standstill, not continuous running.'},{t:'90-degree change drill',d:'Sprint 10m → plant right foot → sprint 10m at 90° to the left. Repeat turning the other way. Mimics changing direction while fielding a ball that deviates. 8 reps each direction.'},{t:'Key coaching point',d:'Cricket fitness is repeated explosiveness across 80-100 overs, not marathon endurance. Long slow runs are the wrong training for cricket. Short sharp intervals like these are far more sport-specific.'}]},
+      {ico:'💪',col:'o',name:'Fielding Agility Circuit',dur:'12 min',sets:'4 rounds',int:'med',sum:'A circuit combining movement, reaction and throwing to build cricket-specific athletic fitness.',
+       steps:[{t:'Pick-up & throw × 8',d:'Partner rolls balls at different angles from 10m. Sprint to ball, low pick-up (knees not back), throw at target in one movement. Rest is partner retrieving the ball. 8 reps each side.'},{t:'Diving catch practice',d:'Partner throws to side at varying heights. Step, dive, catch. Focus on getting hands in position before diving — the dive is to extend your reach, not to replace footwork. 6 dives each side.'},{t:'Reaction sprint',d:'Start in fielding position (athletic stance, weight forward). Partner points left or right — sprint 10m in that direction immediately. Develops the explosive first step required for boundary saving.'},{t:'Recovery sprint',d:'Sprint 20m → touch cone → sprint back 20m → immediately do 5 squats → repeat. Combines the running and the ground-level work that happens repeatedly during a long fielding session.'},{t:'Key coaching point',d:'The best fielders are athletes first. A 4-week focused fielding fitness block at the start of season will pay dividends for the entire year. Fitness allows technique to hold up in the 40th over, not just the 4th.'}]},
+      {ico:'🧘',col:'g',name:'Cricket Mobility Routine',dur:'15 min',sets:'Hold 30-40s each',int:'easy',sum:'A flexibility routine targeting the hips, thoracic spine, hamstrings and shoulders — all critical for cricket.',
+       steps:[{t:'Hip flexor stretch',d:'Low lunge, back knee on ground. Push hips FORWARD. This muscle is extremely tight in bowlers and batters who spend time in forward-flexed positions. 40s each side.'},{t:'Thoracic rotation',d:'Sit cross-legged. One hand behind head. Rotate upper body and elbow toward ceiling, then back. 10 reps each side. Bowlers particularly need thoracic rotation freedom for a high, loose arm action.'},{t:'Hamstring stretch',d:'Lying hamstring: loop towel around foot, straighten leg, pull gently. Flat back on the floor. Tight hamstrings are the number one injury factor for fast bowlers. 40s each leg.'},{t:'Shoulder mobility',d:'Cross-arm stretch across chest (30s each side), then arm circles forward and back × 10 each. Bowlers and throwers need shoulder mobility maintained year-round to prevent overuse injuries.'},{t:'Key coaching point',d:'Cricket injuries — particularly to fast bowlers — are almost always caused by a combination of overload and poor mobility. This 15-minute routine done every day off is the cheapest injury prevention available.'}]}
+    ]},
+  'endurance':{sport:'Track',tip:'Aerobic fitness is the platform everything else is built on — build it properly and your top-end speed and recovery both improve.',
+    drills:[
+      {ico:'🏃',col:'g',name:'Fartlek Run',dur:'25 min',sets:'1 continuous run with varied pace',int:'med',sum:'Unstructured interval training that builds aerobic base while training the body to shift gears.',
+       steps:[{t:'Warm-up jog',d:'5 minutes at very easy pace — conversational. This is not optional. Warm muscles perform better and are far less likely to get injured. Use this time to check your running form.'},{t:'Fartlek structure',d:'After warm-up: jog 3 min → hard effort 1 min → jog 2 min → hard effort 2 min → jog 3 min → hard effort 1 min → repeat until 20 min total. Hard effort means 80-85%, not sprint.'},{t:'Form during hard efforts',d:'Tall posture → relaxed shoulders → arms at 90° driving back → foot landing under hip, not in front. Hard efforts reveal form weaknesses — check one cue each hard rep.'},{t:'Cool-down',d:'Final 5 minutes at easy jog or walk. This flushes lactic acid and begins the recovery process. Stopping suddenly after hard running causes blood to pool in the legs.'},{t:'Key coaching point',d:'Fartlek means "speed play" in Swedish — the point is to make intervals feel natural rather than structured. It\'s more sustainable long-term than rigid interval sessions and builds both aerobic and threshold fitness.'}]},
+      {ico:'💪',col:'p',name:'Hill Sprint Protocol',dur:'18 min',sets:'8 × hill sprints with full recovery',int:'hard',sum:'Hill sprints build power, form and leg strength simultaneously — the best sprint training available.',
+       steps:[{t:'Find a hill',d:'Ideally 40-60m at 6-10% gradient. Steeper is harder but compromises sprint mechanics. A gentle to moderate hill is best for building speed while staying safe on tendons.'},{t:'Sprint mechanics on hills',d:'Drive knees HIGH — the hill forces this naturally. Short, fast ground contact. Arms pumping aggressively. Lean slightly into the gradient. This is the drive-phase position you need on flat ground.'},{t:'8 × full effort',d:'Sprint to the top at 95%+ effort. This is not a tempo run up the hill — it\'s a sprint. Each rep should feel hard. Walk back down as full recovery — don\'t jog.'},{t:'Progressive recovery',d:'Rest until you feel genuinely recovered between reps (about 90 seconds). If you start the next sprint while still breathless, you\'re not training speed — you\'re training fatigue tolerance (different quality).'},{t:'Key coaching point',d:'Hill sprints are the most effective sprint workout for athletes who don\'t have a track. The incline removes injury risk from hamstrings while training the exact mechanics needed for flat-ground acceleration.'}]},
+      {ico:'🧘',col:'g',name:'Full Runner Mobility Sequence',dur:'20 min',sets:'Hold each 30-45s',int:'easy',sum:'A complete mobility routine targeting hip flexors, hamstrings, calves and thoracic spine for runners.',
+       steps:[{t:'Hip flexor lunge stretch',d:'Low lunge: push hips FORWARD (not just down). You should feel the stretch in the front of your back leg\'s hip. Hip flexors are the most chronically tight muscle in runners. 45s each side.'},{t:'90/90 hip rotation',d:'Both legs in 90° positions. Hold front-leg position 30s, then lean gently forward over front shin. Unlocks the hip rotation that arm drive efficiency depends on.'},{t:'Standing hamstring',d:'Hinge at hips (not lower back) and reach for toes. Once you feel stretch, add slow ankle circles. The movement keeps it active, not just static. Flat back throughout — don\'t round.'},{t:'Calf raises on step',d:'Step edge on toes. Lower heels below step level slowly (3 counts down) → raise up (1 count up). 15 reps. Also a strengthening exercise — dual purpose for runners.'},{t:'Thoracic rotations',d:'Sit cross-legged. Hand behind head. Rotate upper body and elbow toward ceiling, back. 10 reps each side. Runners lose thoracic mobility → this restores arm drive efficiency and reduces energy waste.'}]}
+    ]},
+  'defending':{sport:'Soccer',tip:'Great defending is mostly positioning and reading the game — the tackle is the last resort of a good defender, not the first tool.',
+    drills:[
+      {ico:'🛡️',col:'p',name:'Jockeying & Pressing Drill',dur:'12 min',sets:'4 × 90s',int:'med',sum:'Master the art of 1v1 defending — knowing when to press and when to jockey is everything.',
+       steps:[{t:'Jockeying stance',d:'Side-on, one foot in front (inside foot), weight on back foot. Goal is to slow the attacker, stay between them and goal, and show them toward your covering teammate.'},{t:'Jockey drill',d:'Partner dribbles at you slowly. Jockey backwards at their pace, staying 1.5m away. Don\'t dive in. Stay patient. If they put their head down, step in and win the ball.'},{t:'Pressing triggers',d:'Three triggers to press: (1) heavy touch, (2) attacker faces away from goal, (3) attacker is isolated with no passing option. Only press when you see a trigger — pressing blindly gets you beaten.'},{t:'Press simulation',d:'Partner receives a pass. If they take a heavy touch → immediate aggressive press. If they control cleanly → jockey and wait. React to what actually happens, not to a predetermined plan.'},{t:'Key coaching point',d:'An ill-timed press is worse than no press — it leaves your team exposed and you out of position. Patience is a skill. The best defenders make the attacker do what they want, not the other way around.'}]},
+      {ico:'💪',col:'o',name:'Defensive Slide & Closeout',dur:'10 min',sets:'4 sets × 30s',int:'med',sum:'Build the lateral movement and explosive footwork needed to contain attackers consistently.',
+       steps:[{t:'Defensive stance',d:'Feet wide, toes out slightly, knees bent, hips LOW — butt below knee level. One hand up, one hand low. Back flat. This low position is where your lateral quickness comes from.'},{t:'Side-to-side slides',d:'Slide right 4 steps — push off left foot, land on right, never cross feet. Slide left 4 steps. 30s continuous. Crossing feet means you can\'t react to a change of direction. Never cross.'},{t:'Closeout drill',d:'Start at the key. Sprint to 3-point line with hand up, then immediately get into defensive stance and slide laterally 3 steps each way. Simulates recovering from an open position to tight marking.'},{t:'Mirror drill',d:'Face a partner. They shuffle side to side randomly. You mirror them, staying within arm\'s reach. 30s per rep then switch. This trains reactive lateral movement rather than planned movement.'},{t:'Key coaching point',d:'Most players stand too upright and get beaten because they can\'t react from a high base. Low stance gives you 3x more lateral power. It\'s uncomfortable until it becomes habit — 2 weeks of consistent stance work changes everything.'}]},
+      {ico:'⚽',col:'g',name:'Transition Fitness Circuit',dur:'18 min',sets:'3 rounds',int:'hard',sum:'Build the fitness to defend at high intensity through an entire game, including tracking runners.',
+       steps:[{t:'Defensive run × 6',d:'Sprint 20m (simulating tracking a runner) → touch the ground (simulating a tackle) → sprint back 20m. 6 reps with 20s rest. This replicates the physical demand of tracking a forward on a counter-attack.'},{t:'Recovery shuffle',d:'Lateral shuffle across a 10m wide area for 30s at near-maximum speed. This trains the specific movement of defensive shape recovery — often done repeatedly in 60-90 second bursts in real games.'},{t:'Sprint & press',d:'Start 15m from a partner. They receive a pass → you sprint to press → pull up into defensive stance when 1.5m away → backpedal as they dribble away → press again. 5 full sequences.'},{t:'Block and recover',d:'Partner shoots from 12m, you sprint to block then immediately sprint back to goal-side position. 10 reps. Defenders often forget to recover — this drills the habit of repositioning immediately after a challenge.'},{t:'Key coaching point',d:'Defensive fitness is different from attacking fitness — defenders often cover more ground but at lower top speeds, with more stopping, starting and lateral movement. Train specifically for what defending actually demands.'}]}
+    ]}
+};
+
+// Fill missing focus combos with General strength
+['shooting','athletic','defense','kick','fitness','speed','mobility','core','upper','turns'].forEach(id=>{
+  if(!DB[id])DB[id]=DB['strength'];
+});
+
+// ── AGE HELPERS ──────────────────────────
+function getAgeCtx(){
+  const p=getActive();
+  const age=p?p.age:15;
+  const gender=p&&p.gender&&p.gender!=='Prefer not to say'?p.gender:null;
+  if(age<=13) return {age,notes:'Focus on fundamentals and fun. Bodyweight only — no heavy lifting. Prioritise technique and coordination. Max 3 hard sessions per week.',sleep:'9-10',gender};
+  if(age<=15) return {age,notes:'Technique first. Light resistance is fine but avoid heavy compound lifts to failure. Build aerobic base. 3-4 sessions per week.',sleep:'9',gender};
+  if(age<=17) return {age,notes:'Moderate strength training with good form is fine. Progressive overload is appropriate. 4-5 sessions per week works well.',sleep:'8-9',gender};
+  return {age,notes:'Can train at near-adult intensity. Compound lifts, intervals and sport-specific work all appropriate. Prioritise recovery.',sleep:'8',gender};
+}
+
+// ── MOOD TIPS ─────────────────────────────
+const TIPS={
+  'Ready to crush it':"You're fired up — perfect time to lead with the hardest drill while energy is peak! Make sure you fuelled up 2 hours before and stay hydrated.",
+  'Super motivated':"Peak motivation — use it wisely! Hit every drill with maximum intensity but leave 10% in the tank. Great sleep tonight locks in the gains.",
+  'Low energy':"Low energy is completely fine. Focus on quality over quantity today — showing up at 70% is still progress. You might surprise yourself once you're moving.",
+  'Tired but here':"Tired but showing up? That's real mental toughness 💪 Scale back the intensity, focus on technique, and get to bed early tonight. Tomorrow will be a stronger session."
+};
+
+// ── BUILD PLAN ────────────────────────────
+// Mood buckets: high energy = 'hype', low energy = 'tired'
+function moodBucket(){
+  return (S.mood==='Ready to crush it'||S.mood==='Super motivated') ? 'hype' : 'tired';
+}
+
+// For each drill set we pick drills differently based on mood:
+// hype  → keep all drills as-is (full intensity)
+// tired → swap the hard drill for a lighter version, reduce sets
+function adaptDrills(drills){
+  const bucket=moodBucket();
+  const ageCtx=getAgeCtx();
+  const youngTeen=ageCtx.age<=14;
+  if(bucket==='hype'&&!youngTeen) return drills;
+  // For tired: sort so easy/med come first, reduce sets on hard drills
+  return drills.map(d=>{
+    if(d.int==='hard'){
+      return {...d,
+        int:'med',
+        sets: d.sets.replace(/(\d+)\s*sets/,(_,n)=>`${Math.max(2,parseInt(n)-1)} sets`)
+                    .replace(/(\d+)\s*×\s*(\d+)/,(_,s,r)=>`${Math.max(2,parseInt(s)-1)} × ${r}`)
+                    .replace(/(\d+)\s*rounds/,(_,n)=>`${Math.max(2,parseInt(n)-1)} rounds`),
+        dur: d.dur.replace(/(\d+)/,n=>Math.max(8,parseInt(n)-5)),
+        sum: '(Scaled down for today) ' + d.sum,
+        steps: d.steps.map((s,i)=>i===4
+          ? {...s, d:'Because you\'re tired today, cut the volume by 20-30% and focus entirely on technique rather than intensity. Quality movement is more valuable than grinding through fatigue.'}
+          : s)
+      };
+    }
+    return d;
+  });
+}
+
+function buildPlan(){
+  const baseTip=TIPS[S.mood]||'Stay focused, hydrate well, and give it your best today!';
+  const ageCtx=getAgeCtx();
+  const pActive=getActive();
+  const ageLine=pActive?` Age ${ageCtx.age} tip: ${ageCtx.notes.split('.')[0].toLowerCase()}.`:'';
+  document.getElementById('tip-txt').textContent=baseTip+ageLine;
+  const list=document.getElementById('drill-list');list.innerHTML='';
+  const plan=DB[S.focus]||DB['strength'];
+  const drills=adaptDrills(plan.drills);
+
+  // Show a mood badge above the drills
+  const bucket=moodBucket();
+  const badgeColor=bucket==='hype'?'background:rgba(249,115,22,.12);color:var(--a2)':'background:rgba(34,211,165,.12);color:var(--a3)';
+  const badgeText=bucket==='hype'?'🔥 High intensity session':'😴 Recovery-adapted session';
+  list.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:.4rem;"><span style="font-size:.72rem;padding:3px 10px;border-radius:999px;font-weight:600;${badgeColor}">${badgeText}</span></div>`;
+
+  drills.forEach((d,i)=>{
+    const tc=d.int==='easy'?'te':d.int==='hard'?'th':'tm';
+    const tl=d.int==='easy'?'Low intensity':d.int==='hard'?'High intensity':'Moderate';
+    const stepsHTML=d.steps.map((s,j)=>`<div class="ds"><div class="dsn">${j+1}</div><div class="dst"><strong style="color:var(--a);font-weight:600;">${s.t}:</strong> ${s.d}</div></div>`).join('');
+    list.innerHTML+=`<div class="drill">
+      <div class="dh" onclick="togDrill(${i})">
+        <div class="di ${d.col}">${d.ico}</div>
+        <div class="dm"><h3>${d.name}</h3><p>${d.sum}</p></div>
+        <button class="dtog" id="dtog-${i}">▼ Details</button>
+      </div>
+      <div class="db" id="db-${i}">
+        <div style="margin-top:.55rem;"><span class="tag ${tc}">${tl}</span><span class="tag ti" style="margin-left:4px;">⏱ ${d.dur}</span></div>
+        <div class="dsteps">${stepsHTML}</div>
+        <div class="dsets"><span class="sp">Sets: <span>${d.sets}</span></span></div>
+      </div>
+    </div>`;
+  });
+}
+function togDrill(i){
+  const b=document.getElementById('db-'+i),btn=document.getElementById('dtog-'+i);
+  const o=b.classList.toggle('open');btn.textContent=o?'▲ Close':'▼ Details';
+}
+
+// ── AI COACH CHAT ──────────────────────────
+// Calls our secure backend proxy — key is stored on the server, not here
+
+const COACH_SYSTEM=`You are Coach Aria, an upbeat AI sports and fitness coach for teenagers. You give real, specific, personalised advice — never generic lectures.
+Tone: encouraging, friendly, like a cool older sibling who really knows their stuff. Conversational, not clinical.
+Keep replies to 2-4 short paragraphs max. Use emojis sparingly but naturally.
+CRITICAL — Always tailor advice to the athlete's exact age:
+- Age 13-14: Fun and fundamentals. Bodyweight only. No heavy lifting. Max 3 hard sessions/week. Sleep 9-10hrs.
+- Age 15-16: Light resistance OK. Technique first. 3-4 sessions/week. Sleep 9hrs.
+- Age 17-18: Moderate strength training fine. 4-5 sessions/week. Sleep 8-9hrs.
+- Age 19: Near-adult training fine. Sleep 8hrs.
+Always reference their name, age and sport from context. Give specific practical advice, not vague motivational speeches.
+If a 13-14 year old asks about heavy lifting, redirect to bodyweight and technique.
+Topics: training drills, sport-specific advice, teen nutrition, recovery, sleep, mental performance, injury prevention.
+Always recommend seeing a real coach or doctor for injuries.`;
+
+function buildCtx(){
+  const p=getActive();
+  const age=p?p.age:15;
+  const gender=p&&p.gender&&p.gender!=='Prefer not to say'?`, Gender: ${p.gender}`:'';
+  const name=p?p.name:'Athlete';
+  const ctx=getAgeCtx();
+  return `[Athlete profile — Name: ${name}, Age: ${age}${gender}, Main sport: ${p&&p.sport||S.sport||'not set'}, Today's mood: ${S.mood||'not set'}. Training notes for age ${age}: ${ctx.notes} Recommended sleep: ${ctx.sleep}hrs/night]\n\n`;
+}
+
+function chatSend(){
+  const inp=document.getElementById('cin');
+  const t=inp.value.trim();if(!t)return;
+  inp.value='';
+  addMsg('u',t);
+  showTyping();
+  callGemini(t);
+}
+
+function sendQ(t){
+  document.querySelectorAll('.tab').forEach(tb=>tb.classList.remove('on'));
+  document.querySelectorAll('.tab')[1].classList.add('on');
+  showPage('coach',null);
+  document.getElementById('cin').value=t;
+  chatSend();
+}
+
+
+
+async function callGemini(userMsg){
+  const ctx=buildCtx();
+  const contents=[];
+  chatHist.forEach(m=>{
+    contents.push({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]});
+  });
+  contents.push({role:'user',parts:[{text:ctx+userMsg}]});
+  chatHist.push({role:'user',content:userMsg});
+
+  try{
+    // Call our secure backend proxy at /api/coach
+    const res=await fetch('/api/coach',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system: COACH_SYSTEM,
+        messages: chatHist.map(m=>({role:m.role==='assistant'?'assistant':'user', content:m.content}))
+      })
+    });
+    const data=await res.json();
+    hideTyping();
+    if(data.error){
+      addMsg('ai',`Hmm something went wrong: ${data.error}. Try again!`);
+      return;
+    }
+    const reply=data.reply||'Hmm, I had a brain glitch — ask me again!';
+    chatHist.push({role:'assistant',content:reply});
+    addMsg('ai',reply);
+  }catch(e){
+    hideTyping();
+    addMsg('ai','Connection issue — check your internet and try again 🔌');
+  }
+}
+
+function addMsg(role,text){
+  const box=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='msg '+role;
+  d.innerHTML=role==='ai'
+    ?`<div class="av ai-av">🤖</div><div class="bub">${text.replace(/\n/g,'<br>')}</div>`
+    :`<div class="bub">${text}</div><div class="av me-av">ME</div>`;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function showTyping(){
+  const box=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='msg ai';d.id='typing';
+  d.innerHTML=`<div class="av ai-av">🤖</div><div class="typing-ind"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function hideTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+// ── WATER ─────────────────────────────────
+function initWater(){
+  const c=document.getElementById('wbtns');c.innerHTML='';
+  for(let i=0;i<8;i++){
+    const b=document.createElement('button');b.className='wg'+(i<S.water?' on':'');b.textContent='💧';
+    const idx=i;b.onclick=()=>{S.water=idx<S.water?idx:idx+1;initWater();};
+    c.appendChild(b);
+  }
+  document.getElementById('wc').textContent=S.water;
+  document.getElementById('wb').style.width=Math.round((S.water/8)*100)+'%';
+  document.getElementById('stat-w').textContent=S.water+'/8';
+}
+
+// ── ACTIVITY ──────────────────────────────
+function logAct(){
+  const m=prompt('How many minutes did you train?');if(!m||isNaN(m)||parseInt(m)<=0)return;
+  const cur=parseInt(document.getElementById('mc2').textContent)+parseInt(m);
+  document.getElementById('mc2').textContent=cur;
+  document.getElementById('mb').style.width=Math.min(Math.round((cur/60)*100),100)+'%';
+  const a=prompt('What activity? (e.g. Cricket, Running)')||'Workout';
+  const li=document.getElementById('act-list');
+  const it=document.createElement('div');it.className='act-item';
+  it.innerHTML=`<span>🏃 ${a}</span><span class="cv3">${m} min</span>`;
+  li.prepend(it);
+  document.getElementById('stat-wo').textContent=parseInt(document.getElementById('stat-wo').textContent)+1;
+}
+
+// ── SLEEP ─────────────────────────────────
+function buildSleepGrid(){
+  const g=document.getElementById('slp-grid');g.innerHTML='';
+  const mx=Math.max(...sleepData,1);
+  sleepData.forEach((h,i)=>{
+    const p=Math.round((h/mx)*100);
+    const c=h>=8?'var(--a3)':h>=6?'var(--a)':'var(--a2)';
+    g.innerHTML+=`<div class="slp-day"><span class="slp-v">${h}h</span><div class="slp-bw"><div class="slp-b" style="height:${p}%;background:${c}"></div></div><span class="slp-l">${days[i]}</span></div>`;
+  });
+}
+function calcSleep(b,w){
+  const[bh,bm]=b.split(':').map(Number);const[wh,wm]=w.split(':').map(Number);
+  let m=(wh*60+wm)-(bh*60+bm);if(m<0)m+=1440;return Math.round(m/6)/10;
+}
+function logSleep(){
+  const h=calcSleep(document.getElementById('bed').value,document.getElementById('wake').value);
+  sleepData.shift();sleepData.push(h);buildSleepGrid();
+  document.getElementById('slp-v').textContent=h;
+  const s=document.getElementById('slp-s');
+  if(h>=8){s.textContent='✓ Great sleep!';s.style.color='var(--a3)';}
+  else if(h>=6){s.textContent='✓ Good';s.style.color='var(--a)';}
+  else{s.textContent='⚠ Aim for 8h+';s.style.color='var(--a2)';}
+  document.getElementById('stat-sl').textContent=h+'h';
+}
+
+// ── NUTRITION ─────────────────────────────
+function addMeal(){
+  const f=document.getElementById('mi2').value.trim();const t=document.getElementById('mt2').value;
+  if(!f)return;document.getElementById('mi2').value='';
+  const li=document.getElementById('ml');const it=document.createElement('div');it.className='mi';
+  it.innerHTML=`<span>${f}</span><span class="mt ${t}">${t.charAt(0).toUpperCase()+t.slice(1)}</span>`;
+  li.prepend(it);
+}
+
+// ── CHALLENGES ────────────────────────────
+const challenges=[
+  {id:'c1',title:'Hydration Hero',desc:'Drink 8 glasses of water every day for 3 days this week.',xp:100,sport:'All sports',done:false},
+  {id:'c2',title:'Sprint Session',desc:'Complete 6 × 30m sprint intervals with proper warm-up and cool-down.',xp:150,sport:'Speed & Power',done:false},
+  {id:'c3',title:'Sleep Streak',desc:'Log 8+ hours of sleep for 3 nights in a row.',xp:120,sport:'Recovery',done:false},
+  {id:'c4',title:'Skill Sharpener',desc:'Complete a full drill session from the Home tab with all drill details expanded and done.',xp:200,sport:'Sport-specific',done:false},
+  {id:'c5',title:'Cricket Nets',desc:'Spend 45 mins in batting or bowling nets focused on one specific technique.',xp:175,sport:'Cricket',done:false},
+  {id:'c6',title:'Meal Logger',desc:'Log every meal for 3 days straight in the nutrition tracker.',xp:80,sport:'Nutrition',done:false},
+];
+function buildChallenges(){
+  const l=document.getElementById('ch-list');l.innerHTML='';
+  challenges.forEach(c=>{
+    l.innerHTML+=`<div class="ch-card${c.done?' done':''}">
+      <div class="ch-h">
+        <div><div class="ch-t">${c.title}</div><div style="font-size:.65rem;color:var(--m);margin-top:2px;">${c.sport}</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span class="ch-badge ${c.done?'done':'act'}">${c.done?'✓ Done':'Active'}</span>
+          <span class="xpp">+${c.xp} XP</span>
+        </div>
+      </div>
+      <p class="ch-d">${c.desc}</p>
+      <button class="ch-btn${c.done?' done':''}" onclick="completeC('${c.id}')" ${c.done?'disabled':''}>${c.done?'✓ Completed':'Mark Complete'}</button>
+    </div>`;
+  });
+}
+function completeC(id){
+  const c=challenges.find(x=>x.id===id);if(!c||c.done)return;
+  c.done=true;S.xp+=c.xp;
+  document.getElementById('xp-disp').textContent=S.xp.toLocaleString();
+  document.getElementById('stat-xp').textContent=S.xp.toLocaleString();
+  document.getElementById('xp-bar').style.width=Math.min(Math.round(((S.xp%500)/500)*100),100)+'%';
+  buildChallenges();
+}
+
+// ══════════════════════════════════════════
+//  ACCOUNTS & LOCAL STORAGE
+// ══════════════════════════════════════════
+const SAVE_KEY='fuelup_profiles';
+const ACTIVE_KEY='fuelup_active';
+let profiles={};
+let activeId=null;
+
+function loadProfiles(){
+  try{profiles=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');}catch(e){profiles={};}
+  activeId=localStorage.getItem(ACTIVE_KEY)||null;
+}
+
+function saveProfiles(){
+  localStorage.setItem(SAVE_KEY,JSON.stringify(profiles));
+  if(activeId)localStorage.setItem(ACTIVE_KEY,activeId);
+}
+
+function getActive(){return activeId?profiles[activeId]:null;}
+
+function saveProgress(){
+  if(!activeId)return;
+  const p=profiles[activeId];
+  p.xp=S.xp;
+  p.water=S.water;
+  p.streak=parseInt(document.getElementById('st-num').textContent)||p.streak||0;
+  p.workouts=parseInt(document.getElementById('stat-wo').textContent)||p.workouts||0;
+  p.sleep=sleepData.slice();
+  p.sleepLast=document.getElementById('slp-v').textContent;
+  p.todayMins=parseInt(document.getElementById('mc2').textContent)||0;
+  p.meals=Array.from(document.querySelectorAll('#ml .mi')).map(el=>({food:el.children[0].textContent,type:el.children[1].className.replace('mt ','')}));
+  p.actLog=Array.from(document.querySelectorAll('#act-list .act-item')).map(el=>({name:el.children[0].textContent,mins:el.children[1].textContent}));
+  p.challenges=challenges.map(c=>({...c}));
+  saveProfiles();
+  showSaveFeedback();
+}
+
+function showSaveFeedback(){
+  const el=document.getElementById('save-feedback');
+  if(!el)return;
+  el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',1800);
+}
+
+function loadProgress(p){
+  S.xp=p.xp||0;
+  S.water=p.water||0;
+  sleepData=p.sleep||[7.5,6,8,7,9,6.5,7.5];
+  if(p.challenges)p.challenges.forEach((saved,i)=>{if(challenges[i])challenges[i].done=saved.done;});
+  document.getElementById('stat-xp').textContent=S.xp.toLocaleString();
+  document.getElementById('xp-disp').textContent=S.xp.toLocaleString();
+  document.getElementById('xp-bar').style.width=Math.min(Math.round(((S.xp%500)/500)*100),100)+'%';
+  document.getElementById('stat-wo').textContent=p.workouts||0;
+  document.getElementById('mc2').textContent=p.todayMins||0;
+  document.getElementById('stat-sl').textContent=(p.sleepLast||'7')+'h';
+  document.getElementById('slp-v').textContent=p.sleepLast||'7';
+  document.getElementById('st-num').textContent=p.streak||0;
+  const ml=document.getElementById('ml');ml.innerHTML='';
+  (p.meals||[]).forEach(m=>{
+    const it=document.createElement('div');it.className='mi';
+    it.innerHTML=`<span>${m.food}</span><span class="mt ${m.type}">${m.type.charAt(0).toUpperCase()+m.type.slice(1)}</span>`;
+    ml.appendChild(it);
+  });
+  const al=document.getElementById('act-list');al.innerHTML='';
+  (p.actLog||[]).forEach(a=>{
+    const it=document.createElement('div');it.className='act-item';
+    it.innerHTML=`<span>${a.name}</span><span class="cv3">${a.mins}</span>`;
+    al.appendChild(it);
+  });
+  initWater();buildSleepGrid();buildChallenges();
+  updateNavAvatar();
+}
+
+function updateNavAvatar(){
+  const p=getActive();if(!p)return;
+  const av=document.getElementById('nav-avatar');
+  if(av){av.textContent=p.name.charAt(0).toUpperCase();av.style.background=p.color||'var(--a)';}
+}
+
+function showAccountScreen(){
+  document.getElementById('account-overlay').classList.remove('hidden');
+  renderProfileList();
+}
+function hideAccountScreen(){
+  document.getElementById('account-overlay').classList.add('hidden');
+}
+
+function renderProfileList(){
+  const list=document.getElementById('profile-list');list.innerHTML='';
+  const ids=Object.keys(profiles);
+  if(ids.length===0){
+    list.innerHTML='<p style="color:var(--m);font-size:.8rem;text-align:center;padding:.5rem 0;">No profiles yet — create one below!</p>';
+    return;
+  }
+  ids.forEach(id=>{
+    const p=profiles[id];
+    const isActive=id===activeId;
+    const div=document.createElement('div');
+    div.style.cssText='display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;background:var(--s2);border-radius:11px;margin-bottom:.45rem;border:1.5px solid '+(isActive?'var(--a)':'var(--b)');
+    div.innerHTML=`
+      <div style="width:36px;height:36px;border-radius:50%;background:${p.color||'var(--a)'};display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:.95rem;color:#fff;flex-shrink:0;">${p.name.charAt(0).toUpperCase()}</div>
+      <div style="flex:1;">
+        <div style="font-family:var(--fh);font-size:.88rem;font-weight:700;">${p.name}${isActive?' <span style=\"font-size:.65rem;color:var(--a);margin-left:4px;\">● Active</span>':''}</div>
+        <div style="font-size:.7rem;color:var(--m);">${p.sport||'No sport set'} &middot; Age ${p.age||'?'} &middot; ${(p.xp||0).toLocaleString()} XP &middot; ${p.streak||0}d streak</div>
+      </div>
+      <div style="display:flex;gap:.4rem;">
+        ${!isActive?`<button onclick="switchProfile('${id}')" style="padding:.3rem .65rem;border-radius:999px;border:1px solid var(--a);background:transparent;color:var(--a);font-size:.7rem;cursor:pointer;font-family:var(--fb);">Switch</button>`:''}
+        <button onclick="deleteProfile('${id}')" style="padding:.3rem .65rem;border-radius:999px;border:1px solid var(--b);background:transparent;color:var(--m);font-size:.7rem;cursor:pointer;font-family:var(--fb);">Delete</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function createProfile(){
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){alert('Please enter a name!');return;}
+  const age=parseInt(document.getElementById('new-age').value)||15;
+  if(age<13||age>19){alert('Please enter an age between 13 and 19');return;}
+  const gender=document.getElementById('new-gender').value;
+  const sport=document.getElementById('new-sport').value;
+  const colors=['#7c6ff7','#f97316','#22d3a5','#f87171','#e879f9','#38bdf8'];
+  const color=colors[Object.keys(profiles).length%colors.length];
+  const id='p_'+Date.now();
+  profiles[id]={name,color,sport,age,gender,xp:0,water:0,streak:0,workouts:0,meals:[],actLog:[],challenges:[],sleep:[7,7,8,6,8,7,7],sleepLast:'7',todayMins:0};
+  if(activeId)saveProgress();
+  activeId=id;
+  saveProfiles();
+  document.getElementById('new-name').value='';
+  renderProfileList();
+  loadProgress(profiles[id]);
+}
+
+function switchProfile(id){
+  if(activeId)saveProgress();
+  activeId=id;
+  localStorage.setItem(ACTIVE_KEY,activeId);
+  loadProgress(profiles[id]);
+  renderProfileList();
+}
+
+function deleteProfile(id){
+  if(!confirm('Delete this profile? All progress will be lost.'))return;
+  delete profiles[id];
+  if(activeId===id){
+    activeId=Object.keys(profiles)[0]||null;
+    if(activeId)localStorage.setItem(ACTIVE_KEY,activeId);
+    else localStorage.removeItem(ACTIVE_KEY);
+  }
+  saveProfiles();
+  renderProfileList();
+  if(activeId)loadProgress(profiles[activeId]);
+  else updateNavAvatar();
+}
+
+// auto-save every 30s
+setInterval(()=>{if(activeId)saveProgress();},30000);
+
+// ── INIT ──────────────────────────────────
+loadProfiles();
+initWater();buildSleepGrid();buildChallenges();
+if(activeId&&profiles[activeId]){
+  loadProgress(profiles[activeId]);
+}else{
+  setTimeout(showAccountScreen,300);
+}
+</script>
+<!-- ACCOUNT OVERLAY -->
+<div id="account-overlay" class="hidden" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);z-index:999;display:flex;align-items:center;justify-content:center;padding:1rem;">
+  <div style="background:var(--s);border:1px solid var(--b);border-radius:18px;padding:1.4rem;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+      <h2 style="font-family:var(--fh);font-size:1.1rem;font-weight:800;">Profiles</h2>
+      <button onclick="hideAccountScreen()" style="background:none;border:none;color:var(--m);font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <div id="profile-list" style="margin-bottom:1rem;"></div>
+    <div style="background:var(--s2);border-radius:12px;padding:1rem;border:1px solid var(--b);">
+      <p style="font-size:.75rem;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem;">Create New Profile</p>
+      <input id="new-name" type="text" placeholder="Your name" maxlength="20" style="width:100%;padding:.55rem .8rem;border-radius:8px;border:1px solid var(--b);background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:.83rem;outline:none;margin-bottom:.45rem;"/><div style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.45rem;"><input id="new-age" type="number" placeholder="Age (13-19)" min="13" max="19" style="padding:.55rem .8rem;border-radius:8px;border:1px solid var(--b);background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:.83rem;outline:none;width:100%;"/><select id="new-gender" style="padding:.55rem .8rem;border-radius:8px;border:1px solid var(--b);background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:.83rem;outline:none;cursor:pointer;width:100%;"><option value="">Gender (optional)</option><option value="Male">Male</option><option value="Female">Female</option><option value="Prefer not to say">Prefer not to say</option></select></div>
+      <select id="new-sport" style="width:100%;padding:.55rem .8rem;border-radius:8px;border:1px solid var(--b);background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:.83rem;outline:none;margin-bottom:.65rem;cursor:pointer;">
+        <option value="">Choose your main sport</option>
+        <option value="Basketball">Basketball</option>
+        <option value="Soccer">Soccer</option>
+        <option value="Cricket">Cricket</option>
+        <option value="Track">Track</option>
+        <option value="Swimming">Swimming</option>
+        <option value="Gym">Gym</option>
+        <option value="Rugby">Rugby</option>
+        <option value="General">General Fitness</option>
+      </select>
+      <button onclick="createProfile()" style="width:100%;padding:.75rem;border-radius:10px;border:none;background:var(--a);color:#fff;font-family:var(--fh);font-size:.88rem;font-weight:700;cursor:pointer;">Create Profile →</button>
+    </div>
+    <p style="font-size:.68rem;color:var(--m);text-align:center;margin-top:.75rem;">Progress saves to this browser automatically. Use the 💾 Save button to save manually.</p>
+  </div>
+</div>
+</body>
+</html>
